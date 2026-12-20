@@ -1,0 +1,39 @@
+/* The iron plate and the final badge share a centre and silhouette. */
+.splash-emblem {
+  width:clamp(80px,22vw,108px);
+  aspect-ratio:1;
+  position:relative;
+  display:grid;
+  place-items:stretch;
+  perspective:480px;
+}
+.splash-emblem img,.splash-plate {grid-area:1/1;width:100%;height:100%}
+.splash-plate {
+  position:relative;
+  border-radius:50%;
+  background:radial-gradient(circle,#131418 0 9%,#b5b7ba 10% 12%,#42444c 13% 20%,transparent 21%),
+    linear-gradient(145deg,#777983,#34353a 45%,#202126 74%,#53555d);
+  box-shadow:inset 0 0 0 3px #8f9096,inset 0 0 0 7px #37383d,3px 4px 0 #1c1c21,0 8px 18px #0007;
+}
+.splash-plate i {
+  position:absolute;left:34%;top:15%;width:32%;height:12%;
+  border-radius:50%;background:#151619;box-shadow:inset 0 2px 3px #08080b,0 1px 1px #999a9f;
+  transform-origin:50% 292%;
+}
+.splash-plate i:nth-child(2){transform:rotate(120deg)}
+.splash-plate i:nth-child(3){transform:rotate(240deg)}
+@media(prefers-reduced-motion:no-preference){
+  #splash{animation-delay:1.55s}
+  .splash-plate{animation:gf-plate-turn 1.15s cubic-bezier(.24,.65,.27,1) both}
+  #splash .splash-emblem img{animation:gf-mark-reveal .47s .66s cubic-bezier(.2,.8,.25,1) both}
+  #splash .splash-lockup b{animation-delay:.99s}
+}
+@keyframes gf-plate-turn{
+  0%{transform:rotate(-255deg) rotateY(-49deg) scale(.8)}
+  68%{transform:rotate(-26deg) rotateY(12deg) scale(1.05);opacity:1}
+  100%{transform:rotate(0) scale(1);border-radius:24%;opacity:0}
+}
+@keyframes gf-mark-reveal{
+  from{opacity:0;transform:rotate(-18deg) scale(.88);clip-path:circle(8% at center)}
+  to{opacity:1;transform:none;clip-path:circle(72% at center)}
+}

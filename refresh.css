@@ -1,0 +1,128 @@
+/* GYMFIT 2.0 — art direction sloj iznad izvornih stilova */
+:root{
+  --bg:#0c0e14;--panel:#151821;--surface-raised:#1d212c;--line:#272c38;--line-soft:#ffffff0f;
+  --text:#f4f5f8;--muted:#9ba1af;--accent:#e5304a;--accent-pressed:#c4233b;--accent-soft:#ff8798;--accent-surface:#2a1720;
+  --ok:#5fd6a4;--display:"Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;
+  --radius:20px;--radius-sm:14px;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+html,body{background:var(--bg)}
+body{background-image:radial-gradient(ellipse 700px 380px at 85% -60px,#e5304a1f,transparent 70%),radial-gradient(ellipse 500px 300px at -10% 10%,#2b3150,transparent 70%);background-attachment:fixed}
+main{padding-top:env(safe-area-inset-top)}
+
+/* Tipografija */
+h1,.hero h1,.workout-heading h1,.landing h1,.active-heading h1,.sheet-content h2{font-family:var(--display);font-style:italic;font-weight:800;letter-spacing:-.01em;line-height:.95}
+main .hero h1,main .hero h1.hero-title{font-size:clamp(46px,13vw,76px)!important;margin:6px 0 4px;letter-spacing:-.01em!important}
+.show-plan .workout-heading.landing h1{font-size:clamp(40px,11vw,64px);letter-spacing:-.01em;margin-bottom:6px}
+h2{font-size:19px;letter-spacing:-.01em}
+.eyebrow{font-size:11px;letter-spacing:.12em;font-weight:700}
+.hero{padding:26px 0 12px}
+
+/* Header */
+header{padding:14px 0;border-bottom:0;gap:8px}
+header a{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;font-style:italic;font-weight:900;letter-spacing:-1.5px;text-transform:uppercase}
+header>a{margin-inline-end:auto}
+#sound,#openProfile{min-height:40px;min-width:40px;padding:0 10px;border-radius:999px;background:#ffffff0a;border:1px solid var(--line-soft)}
+.cloud-badge{order:-1;display:none}
+header .cloud-badge{display:inline-flex;align-items:center;gap:6px;order:0;font-size:12px;color:var(--muted);padding:6px 10px;border-radius:999px;background:#ffffff08;white-space:nowrap}
+.cloud-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.cloud-badge[data-state=ok]::before{background:var(--ok)}
+.cloud-badge[data-state=busy]::before{background:#f5c451}
+.cloud-badge[data-state=err]::before{background:var(--accent)}
+.cloud-badge:empty{display:none}
+@media(max-width:420px){header .cloud-badge{font-size:0;padding:8px;gap:0}}
+.active-workout header .cloud-badge,body.show-session .cloud-badge{display:none}
+
+/* Kartice */
+.card{background:linear-gradient(180deg,#1a1e28,var(--panel));border:1px solid var(--line-soft);border-radius:var(--radius);padding:18px;box-shadow:0 1px 0 #ffffff08 inset,0 12px 30px #0006}
+details.card>summary{list-style:none;display:flex;align-items:center;justify-content:space-between}
+details.card>summary::after{content:"+";font-size:22px;color:var(--muted);font-weight:400}
+details.card[open]>summary::after{content:"–"}
+details>summary::-webkit-details-marker{display:none}
+
+/* Gumbi: tri razine */
+button{border-radius:999px}
+.quiet,.choice{background:#ffffff0b;border:1px solid #ffffff14;color:var(--text);font-weight:650}
+.quiet:hover{background:#ffffff14}
+.primary,button.primary{border-radius:999px;min-height:56px;font-size:17px;letter-spacing:.01em;background:linear-gradient(180deg,#f03a54,var(--accent));box-shadow:0 10px 24px #e5304a40,0 1px 0 #ffffff40 inset}
+input:not([type=checkbox]):not([type=radio]),select,textarea{background:#0a0c11;border-color:var(--line);border-radius:12px;font-size:16px}
+
+/* Početna: hero današnjeg treninga */
+.show-plan .workout-heading.landing{border-radius:24px;border:1px solid var(--line-soft);border-inline-start:0;overflow:hidden;box-shadow:0 18px 40px #0008}
+.show-plan .workout-heading.landing::before{background:linear-gradient(100deg,#0f1118f5 25%,#0f1118b0 58%,#0f111820),url("workout-weights.webp") right center / cover}
+.show-plan .workout-heading.landing::after{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,var(--accent),#ff8798)}
+.show-plan .plan-switch,.show-plan .plan-equipment,.plan-controls .duration-picker summary{background:#ffffff10;border-color:#ffffff1a;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.plan-controls button,.plan-controls summary{min-height:40px;font-size:14px;padding:8px 13px}
+
+/* Tjedni pregled */
+.gf-week{display:block;width:100%;text-align:start;margin:14px 0 6px;padding:16px;border-radius:var(--radius);background:linear-gradient(135deg,#1c2030,#141720);border:1px solid var(--line-soft);color:var(--text);font-weight:400}
+.gf-week-head{display:flex;justify-content:space-between;align-items:baseline}
+.gf-week-title{font-size:13px;color:var(--muted);font-weight:600}
+.gf-week-count{font:800 italic 30px/1 var(--display)}
+.gf-week-count small{font-size:18px;color:var(--muted)}
+.gf-week-bar{height:6px;border-radius:6px;background:#ffffff10;margin:10px 0 12px;overflow:hidden}
+.gf-week-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent-soft))}
+.gf-week-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.gf-day{display:grid;justify-items:center;gap:3px;padding:8px 0;border-radius:12px;background:#ffffff06;border:1px solid transparent}
+.gf-day small{font-size:10px;color:var(--muted);font-weight:600}
+.gf-day b{font:800 18px/1 var(--display)}
+.gf-day.is-planned{border-color:#ff879855}
+.gf-day.is-done{background:linear-gradient(180deg,#e5304a,#b81f36);border-color:transparent}
+.gf-day.is-done small{color:#ffd6dc}
+.gf-day.is-today{box-shadow:0 0 0 2px var(--text) inset}
+
+/* Lista vježbi */
+.exercise-row{border-radius:16px}
+.exercise-row img{border-radius:12px}
+
+/* Claude trener */
+.coach-panel{background:radial-gradient(ellipse at 100% 0,#e5304a26,transparent 60%),linear-gradient(180deg,#1b1f2b,#141720)}
+.coach-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.card.coach-panel .coach-head h2,.coach-panel .coach-head h2{font-size:30px!important;font:800 italic 28px/1 var(--display);margin-top:4px}
+.coach-mark{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:800 13px/1 Inter,sans-serif;background:linear-gradient(135deg,var(--accent),#ff8798);color:#fff}
+.coach-intro{font-size:14px}
+.coach-feedback{padding:12px 14px;border-radius:var(--radius-sm);background:#ffffff08;border-inline-start:3px solid var(--accent-soft);font-size:15px}
+.coach-sessions{display:grid;gap:8px;margin:12px 0 8px}
+.coach-panel #coachInbox button.coach-session{display:grid!important;margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"d m" "t t";align-items:center;gap:2px 12px;width:100%;min-height:0;text-align:start;padding:12px 14px;border-radius:var(--radius-sm);background:#ffffff0a;border:1px solid #ffffff12;color:var(--text);font-weight:600}
+.coach-panel .coach-session small{color:var(--accent-soft);font-weight:700;font-size:12px;text-transform:capitalize}
+.coach-panel .coach-session strong{font-size:15px}
+.coach-panel .coach-session span{color:var(--muted);font-size:12px;font-weight:500}
+.coach-extra{display:block;margin-top:14px;font-size:13px}
+.seed-banner{background:radial-gradient(ellipse at 0 0,#e5304a33,transparent 70%),var(--panel);border-color:#e5304a55}
+
+/* Dnevnik */
+.gf-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:4px 0 16px}.gf-stat{grid-column:span 2}.gf-stat:nth-child(-n+2){grid-column:span 3}
+.gf-stat{padding:14px 12px;border-radius:var(--radius-sm);background:#ffffff08;border:1px solid var(--line-soft)}
+.gf-stat strong{display:block;font:800 italic 28px/1 var(--display)}
+.gf-stat small{font-size:12px}
+.gf-stat:first-child{background:linear-gradient(160deg,#e5304a,#a81a30);border-color:transparent}
+.gf-stat:first-child small{color:#ffd6dc}
+.gf-month{font:800 italic 22px/1 var(--display);text-transform:capitalize;margin:24px 0 8px;color:var(--muted)}
+.gf-meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.gf-meta span{font-size:12px;font-weight:650;padding:4px 9px;border-radius:999px;background:#ffffff0c;color:var(--text)}
+.gf-meta span:first-child{background:var(--accent-surface);color:var(--accent-soft)}
+article.card h2{font-size:18px}
+
+/* Tijelo */
+.gf-measure-cta{background:radial-gradient(ellipse at 100% 0,#5fd6a41f,transparent 60%),var(--panel)}
+.card.gf-measure-cta h2{font:800 italic 26px/1 var(--display);margin:4px 0}
+
+/* Dok */
+.dock-material{background:#151821e8;border-color:#ffffff14;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+
+/* Trening u tijeku */
+.session-set-row{border-radius:16px}
+.session-set-row.is-current{background:linear-gradient(180deg,#3a1a24,#2a1720);border-color:#e5304a66}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.coach-panel .coach-session small{grid-area:d}.coach-panel .coach-session strong{grid-area:t}.coach-panel .coach-session span{grid-area:m}
+.splash-lockup b{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif!important;font-weight:900!important}
+
+
+
+.seed-pick{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;cursor:pointer;font-weight:800}
+.coach-steps{margin:10px 0 4px;padding-left:20px;font-size:14px;line-height:1.5}.coach-steps li{margin:4px 0}#coachPaste{width:100%;font-size:16px;font-family:ui-monospace,Menlo,monospace}
+.sync-badge{margin-left:auto;margin-right:8px;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px;font-weight:700}
+.sync-badge[data-state=ok]{color:#4ade80;border-color:rgba(74,222,128,.35)}
+.sync-badge[data-state=error]{color:#f87171;border-color:rgba(248,113,113,.4)}
+.coach-manual{margin-top:12px}.coach-manual summary{color:var(--muted);font-size:14px;cursor:pointer;min-height:36px}

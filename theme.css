@@ -1,0 +1,204 @@
+:root {
+  color-scheme: dark;
+  --bg: #111216;
+  --panel: #1d1f25;
+  --surface-raised: #262932;
+  --line: #3a3d47;
+  --text: #f5f6f8;
+  --muted: #bec2cc;
+  --accent: #d82c43;
+  --accent-pressed: #ba2338;
+  --accent-soft: #ff8291;
+  --accent-surface: #3c2129;
+  --lime: var(--accent-soft);
+  --secondary-accent: var(--muted);
+}
+
+body { background:var(--bg); color:var(--text); }
+:focus-visible { outline:2px solid var(--accent-soft); outline-offset:3px; }
+input,select,textarea { accent-color:var(--accent-soft); }
+.card,.week-board,.recap-metric,.exercise-sheet { border-color:var(--line); }
+.quiet,.choice { border-color:var(--line); }
+.show-plan .workout-heading.landing {
+  background:var(--panel);
+  border-color:var(--line);
+  border-inline-start:4px solid var(--accent);
+  border-radius:12px;
+}
+.show-plan .workout-heading.landing::before {
+  background:linear-gradient(90deg,#17191dfc 22%,#17191dc4 55%,#17191d29),url("workout-weights.webp") right center / cover;
+}
+.show-plan .workout-heading h1 { font-weight:800; letter-spacing:-.04em; }
+.show-plan .plan-title p { color:var(--muted); }
+.show-plan .plan-switch,.show-plan .plan-equipment,.plan-controls .duration-picker summary {
+  background:var(--surface-raised);
+  border-color:var(--line);
+  color:var(--text);
+}
+.training-action .primary,.show-plan .training-action .primary,button.primary {
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#fff;
+  box-shadow:0 6px 16px #0005;
+  font-weight:800;
+}
+.training-action .primary:active,.show-plan .training-action .primary:active,button.primary:active {
+  background:var(--accent-pressed);
+}
+.app-dock button[aria-current=page],.app-dock.is-sliding button[data-dock-preview],
+.session-exercise.is-current strong,.exercise-copy .plan-progression,.show-plan .plan-progression,
+.eyebrow,.active-workout .eyebrow,.coach-tip strong,.technique-result,.recap-metric strong {
+  color:var(--accent-soft);
+}
+.dock-material {
+  background:#242730ed;
+  border:1px solid #444853;
+}
+.app-dock::before { background:var(--accent-surface); border:1px solid #793744; }
+.app-dock::after { background:#62323fe5; box-shadow:inset 0 1px 5px #ffbdc766,0 5px 12px #0007; }
+.session-set-row.is-current { background:var(--accent-surface); border-color:#a84655; }
+.session-content .session-set-row.is-current .session-set-number,.duration button[aria-pressed=true] {
+  background:var(--accent); color:#fff;
+}
+.rest-ring {
+  background: radial-gradient(closest-side,var(--panel) 86%,transparent 89%),
+    conic-gradient(var(--accent-soft) var(--rest-fill,100%),var(--line) 0);
+}
+.session-rest { background:var(--panel); border-color:var(--line); }
+.session-rest .session-rest-fill {
+  background:linear-gradient(90deg,var(--accent-soft) var(--rest-fill,100%),var(--line) 0);
+}
+.coach-tip { background:var(--accent-surface); }
+.coach-tip input { accent-color:var(--accent-soft); }
+.show-plan #extendPlan { border-color:#a84655; color:var(--accent-soft); }
+.recap-hero,.target-hero { background:var(--panel); border-color:var(--line); }
+.muscle-figure .has-load {
+  fill:var(--accent-soft);
+  fill:color-mix(in srgb,var(--accent-soft) calc(28% + var(--load) * 72%),var(--panel));
+}
+.muscle-figure .is-selected { stroke:var(--accent-soft); }
+@media (prefers-reduced-transparency:reduce) {
+  .dock-material { background:var(--surface-raised); }
+}
+
+html,html:has(body.show-plan) { background:var(--bg); }
+body,body.show-plan {
+  isolation:isolate;
+  background:transparent;
+}
+body::before {
+  content:"";
+  position:fixed;
+  z-index:-1;
+  inset:0 0 auto;
+  height:17rem;
+  pointer-events:none;
+  background:radial-gradient(
+    ellipse min(100vw,32rem) 9rem at 42% calc(1.75rem + var(--top-glow-pull,0px) * .55),
+    color-mix(in srgb,var(--accent) 35%,transparent),
+    color-mix(in srgb,var(--accent) 12%,transparent) 44%,
+    transparent 86%
+  );
+  opacity:calc((.27 + var(--top-glow-strength,0) * .73) * var(--top-glow-visibility,1));
+  transition:opacity .26s ease-out;
+}
+body.is-revealing-top::before { transition:none; }
+@media (prefers-reduced-motion:reduce) {
+  body::before { transition:none; }
+}
+
+#splash {
+  position:fixed;
+  inset:0;
+  z-index:20;
+  display:grid;
+  place-items:center;
+  pointer-events:none;
+  isolation:isolate;
+  background:
+    linear-gradient(180deg,#11121661,#17121930 43%,#110f14b8),
+    #111216 url("gymfit-intro.webp") center 48% / cover no-repeat;
+  animation:splash-exit .26s .68s both;
+}
+.splash-lockup {
+  display:grid;
+  justify-items:center;
+  gap:20px;
+  color:#fff;
+  text-shadow:0 2px 20px #000b;
+}
+.splash-lockup img {
+  display:block;
+  border-radius:24px;
+  box-shadow:0 12px 32px #0007;
+  animation:splash-icon-in .59s cubic-bezier(.2,.8,.25,1.12) both;
+}
+.splash-lockup b {
+  font:900 italic 1.48rem/1 var(--display);
+  letter-spacing:.18em;
+  animation:splash-word-in .3s .15s ease-out both;
+}
+@keyframes splash-icon-in {
+  from { opacity:0; transform:translateY(14px) scale(.8) rotate(-6deg); }
+  to { opacity:1; transform:none; }
+}
+@keyframes splash-word-in {
+  from { opacity:0; transform:translateY(6px); }
+  to { opacity:1; transform:none; }
+}
+@keyframes splash-exit { to { opacity:0; visibility:hidden; } }
+@media (prefers-reduced-motion:reduce) { #splash { display:none; } }
+
+/* Portrait exercise photos stay in frame when the stage is wider than the image. */
+.exercise-stage-photo {
+  object-fit:contain;
+  object-position:center 45%;
+}
+
+/* Keep working values legible from the bench. */
+#timer,.workout-clock,.session-set-meta,.last-set,.exercise-copy {font-variant-numeric:tabular-nums}
+.exercise-copy small {color:#b4b6bf}
+.exercise-row .exercise-copy strong {line-height:1.16;overflow-wrap:anywhere}
+.plan-list-actions {scroll-margin-bottom:calc(10rem + env(safe-area-inset-bottom))}
+.session-rest button {min-height:44px}
+.last-set strong {color:#fff}
+@media(prefers-reduced-motion:reduce){.rest-ring,.session-rest,.exercise-row,.dock-material{animation:none!important;transition:none!important}}
+.extension-choice{display:grid;gap:.35rem;text-align:left;width:100%;margin-block:.45rem}
+.prep-panel{padding-block:.65rem}
+.session-rest.distance-view{position:fixed;inset:env(safe-area-inset-top) 0 auto;min-height:75dvh;z-index:20;display:flex;flex-flow:column;justify-content:center;align-items:center;background:#17191d}
+.distance-view #timer{font-size:clamp(4rem,22vw,9rem);line-height:1}
+.show-plan.has-training-action #view{padding-bottom:calc(10rem + env(safe-area-inset-bottom))}
+
+.plan-shortcuts{display:flex;flex-wrap:wrap;gap:.45rem}
+.network-notice{margin:.5rem 0;padding:.6rem .8rem;border-inline-start:3px solid #f04e69;background:#202027;color:#fff}
+:where(button,a,summary,input,select,textarea):focus-visible{outline:3px solid #ff9aab;outline-offset:3px}
+/* Square framing keeps feet and equipment visible in the workout list. */
+.show-plan .exercise-row img{width:var(--phone-thumbnail-width,68px);height:auto;aspect-ratio:1;object-fit:contain;background:#292b2e;border-radius:8px}
+.show-plan .exercise-copy>strong{letter-spacing:-.018em;color:#fafafa}
+.show-plan .exercise-copy>strong+span{color:#e1e2e5;font-variant-numeric:tabular-nums}
+.show-plan .exercise-entry{border-color:#ffffff18}
+@media(prefers-reduced-motion:no-preference){
+ .show-session .session-content>.exercise-stage{animation:workout-stage-in .38s cubic-bezier(.16,1,.3,1) both}
+ .session-rest .logged-mark{display:inline-block;animation:workout-check-in .42s ease-out both}
+ .show-session .session-rest.is-countdown .rest-ring{animation:workout-countdown 1s ease-in-out infinite}
+ .plan-loading{animation:workout-countdown 1.2s ease-in-out infinite}
+}
+@keyframes workout-stage-in{from{opacity:.55;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes workout-check-in{from{opacity:.4;transform:scale(.8)}to{opacity:1;transform:none}}
+@keyframes workout-countdown{50%{box-shadow:0 0 0 4px #e733534d}}
+
+.superset-block,.superset-live{margin:12px 0;border:1px solid #ff657845;border-radius:14px;background:#1f1b22;color:#faf8fa}
+.superset-block>header,.superset-live>div{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#ff94a0}
+.superset-block>header{padding:10px 12px;border-bottom:1px solid #ffffff16}
+.superset-block>header span,.superset-live>div b{font-size:.85em;font-variant-numeric:tabular-nums}
+.superset-members{margin:0 6px 0 11px;padding-left:9px;position:relative}
+.superset-members:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border:solid #ff788b;border-width:2px 0 2px 2px;border-radius:5px 0 0 5px}
+.superset-members .exercise-entry:last-child{border-bottom:0}
+.exercise-copy .superset-position,.superset-live p b{display:inline-block;color:#ffadba;background:#492834;border-radius:5px;padding:2px 5px;font-size:.78em;vertical-align:middle}
+.superset-live{padding:10px 14px;border-left:3px solid #ff7184}
+.superset-live p{margin:5px 0 2px}
+.superset-live small{color:#ddd3d6}
+
+.exercise-stage .stage-exercise-menu{position:absolute;z-index:3;inset:10px 10px auto auto;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #ffffff38;border-radius:50%;background:#15161bd9;color:white;font-size:24px;line-height:1;letter-spacing:1px}
+.stage-exercise-menu:focus-visible{outline:2px solid white;outline-offset:2px}
+.editor-actions .remove-exercise{color:#ffa7b5}
