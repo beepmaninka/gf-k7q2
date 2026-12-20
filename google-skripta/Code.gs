@@ -95,6 +95,13 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     let data = body.data;
+    if (body.part === 'health' && !data) {
+      // Ravni oblik iz Prečaca: weightDates/weightValues, stepsDates/stepsValues...
+      data = {};
+      for (const k of ['weight', 'bodyFat', 'steps', 'restingHR', 'activeEnergy']) {
+        if (body[k + 'Dates'] != null) data[k] = { dates: body[k + 'Dates'], values: body[k + 'Values'] };
+      }
+    }
     if (body.part === 'health') data = mergeHealth_(read_(PARTS.health)?.data, data);
     data = Object.assign({}, data, { updatedAt: new Date().toISOString() });
     write_(PARTS[body.part], data);
