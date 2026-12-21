@@ -73,10 +73,16 @@
     if(f<=1.05)return 0;return Math.ceil(40*Math.log(f/1.05));
   }
 
-  function recoveryPanel(){
+  // Stanje oporavka za zadane skupine (koristi ga i hologram na Treningu)
+  function recoveryInfo(all){
     const fat=fatigueMap(),lastH=lastTrained();
+    return new Map(all.map(m=>{const f=fat.get(m)??0,r=recoveryOf(f);return [m,{r,h:hoursToFresh(f),last:lastH.get(m),state:stateOf(r,lastH.get(m))}];}));
+  }
+  window.gymfitRecovery={info:recoveryInfo,label:STATE_LABEL};
+
+  function recoveryPanel(){
     const all=[...new Set([...Object.keys(FRONT),...Object.keys(BACK)])];
-    const info=new Map(all.map(m=>{const f=fat.get(m)??0,r=recoveryOf(f);return [m,{r,h:hoursToFresh(f),last:lastH.get(m),state:stateOf(r,lastH.get(m))}];}));
+    const info=recoveryInfo(all);
     const fresh=all.filter(m=>info.get(m).state==='good').length;
     const last=real()[0];
     const days=last?Math.floor((Date.now()-new Date(last.date))/DAY):null;

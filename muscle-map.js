@@ -29,16 +29,16 @@
     x.putImageData(out,0,0);
   }
 
-  async function mount(el,{states,onPick}={}){
+  async function mount(el,{states,onPick,only=false}={}){
     const a=await assets();
     el.classList.remove('has-pick');
     el.innerHTML=`<div class="mm-scene" style="aspect-ratio:${a.w}/${a.h}"><img src="body-map/body.webp" alt="" draggable="false"><canvas class="mm-glow"></canvas><canvas class="mm-color"></canvas><canvas class="mm-pulse"></canvas><canvas class="mm-pick"></canvas></div>`;
     const scene=el.firstElementChild,[glow,color,pulse,pickC]=scene.querySelectorAll('canvas');
-    const tint=m=>{const s=states.get(m)?.state??'idle';return {rgb:COLORS[s],gain:GAIN[s],s};};
+    const tint=m=>{if(only&&!states.has(m))return null;const s=states.get(m)?.state??'idle';return {rgb:COLORS[s],gain:GAIN[s],s};};
     layer(color,a,tint);
     // Mekani sjaj: mala kopija sloja, zamućena CSS filterom
     glow.width=Math.round(a.w/4);glow.height=Math.round(a.h/4);glow.getContext('2d').drawImage(color,0,0,glow.width,glow.height);
-    layer(pulse,a,m=>{const t=tint(m);return t.s==='bad'?{rgb:t.rgb,gain:1.45}:null;});
+    layer(pulse,a,m=>{const t=tint(m);return t?.s==='bad'?{rgb:t.rgb,gain:1.45}:null;});
     let picked=null,view='both';
     function setView(v){view=v;el.dataset.view=v;}
     function pick(m,zoom=true){

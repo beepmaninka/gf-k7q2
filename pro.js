@@ -505,6 +505,6 @@
 
   const base=render;
   render=function(...a){const r=base.apply(this,a);try{enhance();}catch(e){console.warn('pro',e);}return r;};
-  window.gymfitPro={readiness,confetti,smooth,dailySeries,slopePerWeek,chartSvg,ring,countUp,node,esc,animateIn};
+  window.gymfitPro={todayPlanIds,readiness,confetti,smooth,dailySeries,slopePerWeek,chartSvg,ring,countUp,node,esc,animateIn};
   try{enhance();}catch(e){console.warn('pro',e);}
 })();

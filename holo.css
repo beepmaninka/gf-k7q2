@@ -1,0 +1,80 @@
+/* GYMFIT hologram tema: tamnoplava dubina, cijan rubno svjetlo, neonski sjaj. Učitava se zadnja. */
+:root{
+  --bg:#0c0e14;--panel:#141823;--surface-raised:#20263a;--line:#2a3146;--line-soft:#a9bce826;
+  --text:#f5f7fb;--muted:#9da6ba;
+  --accent:#ff2d42;--accent-pressed:#d91c33;--accent-soft:#ff7d8c;--accent-surface:#2b0f1c;
+  --good:#26f082;--mid:#ffc428;--bad:#ff4a5c;--ok:#26f082;
+  --cy:#b4c4ea;
+  --hx-card:radial-gradient(120% 70% at 50% -12%,#8ea6de2b,transparent 62%),linear-gradient(180deg,#1a1f2df2,#11141df2);
+  --hx-edge:0 0 0 1px #a9bce824 inset,0 1px 0 #dfe8ff59 inset,0 0 26px #7f98d81c,0 16px 34px #0009;
+}
+body{background:
+  radial-gradient(90% 300px at 50% -70px,#5a6da84a,transparent 70%),
+  radial-gradient(60% 420px at 110% 34%,#4a5a8c24,transparent 70%),
+  radial-gradient(60% 420px at -10% 72%,#e5304a14,transparent 70%),var(--bg)!important;background-attachment:scroll}
+body::before{opacity:calc(.12 + var(--top-glow-strength,0) * .6)!important}
+
+/* Tekst: naslovi zrače, oznake su cijan */
+.eyebrow,.gx-title small,.gx-sec-head small,.coach-panel .coach-session small{color:var(--cy)!important;text-shadow:0 0 12px #8ea6de88}
+h1,.gx-title strong,.gx-sec-head strong,.coach-head h2{text-shadow:0 0 26px #a9bce859}
+
+/* Površine */
+.card,.gf-week,.gx-level,.gx-targets,.pro-today,.pro-body,.pro-activity,.pro-streak,.bp-card,.bp-lift,.dy-cal,.dy-row,.dy-tool,.recap-hero{background:var(--hx-card);border:0;box-shadow:var(--hx-edge)}
+.pro-factor,.gf-day,.gx-streak,.gx-chip,.gx-badge,.coach-panel #coachInbox button.coach-session,.coach-feedback{background:#a9bce80d;border:1px solid #a9bce81f}
+.quiet,.choice,.show-plan .custom-plan-button,.show-plan .plan-switch,.show-plan .plan-equipment,.plan-controls .duration-picker summary,#sound,#openProfile,.exercise-menu{background:linear-gradient(180deg,#272e42c4,#191e2cc4)!important;border:1px solid #a9bce838!important;color:#eef2fb!important;box-shadow:0 1px 0 #dfe8ff2e inset}
+.quiet span,.plan-equipment span{color:var(--cy)}
+
+/* Glavni gumb: neonska crvena */
+.primary,button.primary,.show-plan .training-action .primary{background:linear-gradient(180deg,#ff5a6b,#ff2039 48%,#d4102a)!important;border:0!important;color:#fff!important;
+  box-shadow:0 1px 0 #ffd3d8b3 inset,0 -8px 18px #7d001466 inset,0 0 0 1px #ff6a7a80,0 0 30px #ff203980,0 10px 28px #ff203940!important;text-shadow:0 1px 6px #6d001080}
+
+/* Donja navigacija */
+.dock-material{background:#12151ee0!important;border-color:#a9bce838!important;box-shadow:0 1px 0 #dfe8ff40 inset,0 0 26px #7f98d833,0 14px 30px #000a!important}
+.app-dock::before,.app-dock::after{background:linear-gradient(180deg,#ff2d4247,#ff2d421a)!important;border-color:#ff5a6bb3!important;box-shadow:0 0 20px #ff2d4266,0 1px 0 #ffb3bb66 inset!important}
+.app-dock button[aria-current=page]{color:#ff8c99!important}
+.app-dock button[aria-current=page] svg{filter:drop-shadow(0 0 7px #ff2d42)}
+
+/* Kartica dana s tijelom */
+.show-plan .workout-heading.landing{background:linear-gradient(180deg,#151a27,#0c0e14);border:0;box-shadow:var(--hx-edge),0 0 44px #7f98d82e;min-height:372px;display:flex;flex-direction:column}
+.show-plan .workout-heading.landing.has-holo::before{background:none}
+.show-plan .workout-heading.landing::after{width:3px;background:linear-gradient(180deg,transparent,#ff2d42 20%,#ff2d42 80%,transparent);box-shadow:0 0 16px #ff2d42}
+.landing .plan-title>div{max-width:58%}
+.landing .plan-title p{color:#c3cbdc!important}
+.landing .plan-controls{margin-top:auto}
+.hx-fig{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .8s}
+.hx-fig.is-on{opacity:1}
+.hx-fig .mm{display:block;position:absolute;top:0;width:var(--w);height:var(--w);right:var(--r);-webkit-mask-image:linear-gradient(90deg,transparent var(--a),#000 var(--b),#000 var(--c),transparent var(--d));mask-image:linear-gradient(90deg,transparent var(--a),#000 var(--b),#000 var(--c),transparent var(--d))}
+.hx-fig .mm::after{display:none}
+.hx-fig .mm-scene{width:100%;max-width:none;transform:none!important;-webkit-mask-image:none;mask-image:none}
+.hx-fig[data-side=front] .mm{--w:640px;--r:-345px;--a:2%;--b:12%;--c:45%;--d:52%}
+.hx-fig[data-side=back] .mm{--w:640px;--r:-65px;--a:47%;--b:55%;--c:88%;--d:98%}
+.hx-fig[data-part=up] .mm{top:-22px}
+.hx-fig[data-part=low] .mm{top:-215px}
+.hx-fig::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0c0e14d9 8%,#0c0e1480 42%,transparent 66%),linear-gradient(0deg,#0c0e14f2 4%,#0c0e1480 24%,transparent 42%)}
+.hx-chips{list-style:none;margin:12px 0 0;padding:0;display:grid;justify-items:start;gap:6px}
+.hx-chips li{--c:#b0bed6;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:#f1f4fb;text-shadow:0 1px 6px #000}
+.hx-chips li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.hx-chips [data-state=good]{--c:#26f082}.hx-chips [data-state=mid]{--c:#ffc428}.hx-chips [data-state=bad]{--c:#ff2d42}
+
+/* Tjedan */
+.gf-week-bar,.gx-xp{background:#a9bce81a;box-shadow:0 0 0 1px #a9bce814 inset}
+.gf-week-bar i,.gx-xp i{background:linear-gradient(90deg,#ff2039,#ff6b7a 70%,#fff0f1);box-shadow:0 0 14px #ff2d42}
+.gf-day.is-planned{border-color:#a9bce880;box-shadow:0 0 14px #8ea6de40 inset}
+.gf-day.is-done{background:linear-gradient(180deg,#ff4a5c,#c40f28);box-shadow:0 0 16px #ff2d4280}
+.gf-day.is-today{box-shadow:0 0 0 1.5px #ffffff inset,0 0 18px #a9bce880}
+
+/* Prstenovi i značke */
+.pro-ring-track{stroke:#a9bce81f}
+.pro-ring-fill{filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 14px currentColor)}
+.pro-ring.tone-good .pro-ring-fill{color:#26f082}.pro-ring.tone-mid .pro-ring-fill{color:#ffae00}.pro-ring.tone-bad .pro-ring-fill{color:#ff2d42}
+.gx-rings svg{filter:drop-shadow(0 0 5px #26f08240)}
+.gx-emblem{filter:drop-shadow(0 0 16px #ff2d42a6)}
+.gx-chip.done{color:#ffd35c;border-color:#ffc42866;background:#ffc4281a;box-shadow:0 0 12px #ffc42833}
+.pro-coach-note{background:#ff2d421a;border-color:#ff2d4259;box-shadow:0 0 20px #ff2d421f}
+
+/* Vježbe */
+.show-plan .exercise-entry{border-color:#a9bce81f}
+.exercise-row img{box-shadow:0 0 0 1px #a9bce859,0 0 18px #7f98d84d}
+.pro-ring,.gx-rings svg{overflow:visible}
+.pro-today{overflow:hidden}
+.gx-rings .gx-ring{filter:none}
