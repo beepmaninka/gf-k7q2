@@ -154,3 +154,14 @@ dialog[open]{animation:proSheet .38s var(--ease-out)}
 @media (prefers-reduced-motion:reduce){
   .session-rest.just-logged .rest-ring,.session-rest.is-countdown #timer,.session-set-row.just-completed,.pro-rir button[aria-pressed=true]{animation:none!important}
 }
+
+/* Samo portret: iOS ne poštuje orientation iz manifesta pa u landscapeu na mobitelu prekrivamo app */
+#rotateLock{display:none}
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
+  #rotateLock{display:grid;place-items:center;position:fixed;inset:0;z-index:100000;background:var(--bg,#0c0e14);color:var(--text,#f4f5f8);text-align:center}
+  #rotateLock div{display:grid;gap:8px;justify-items:center}
+  #rotateLock svg{color:var(--accent,#e5304a);animation:proRotate 1.6s var(--ease-out) infinite}
+  #rotateLock small{color:var(--muted,#9ba1af)}
+  body{overflow:hidden}
+}
+@keyframes proRotate{0%,30%{transform:rotate(-90deg)}70%,100%{transform:rotate(0)}}
