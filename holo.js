@@ -21,7 +21,17 @@
     for(const m of muscles.slice(0,4)){const li=document.createElement('li'),s=info.get(m).state;li.dataset.state=s;li.textContent=m;li.title=window.gymfitRecovery.label[s];chips.append(li);}
     box.querySelector('.plan-title').after(chips);
   }
+  // Sažetak: svijetle mišići koje je trening pogodio (crveno = sada umorni)
+  function recap(){
+    const box=view.querySelector('.recap-hero');if(!box||box.querySelector('.hx-recap')||!window.gymfitMap)return;
+    const card=[...view.querySelectorAll('article.card')].find(c=>c.querySelector('h2')?.textContent==='Trenirane mišićne skupine');
+    const muscles=card?[...card.querySelectorAll('.line strong')].map(x=>x.textContent):[];
+    if(!muscles.length)return;
+    const fig=document.createElement('div');fig.className='hx-recap';fig.setAttribute('aria-hidden','true');fig.innerHTML='<div class="mm"></div>';
+    box.querySelector('h1').after(fig);
+    window.gymfitMap.mount(fig.firstElementChild,{states:new Map(muscles.map(m=>[m,{state:'bad'}])),only:true}).then(()=>fig.classList.add('is-on')).catch(()=>fig.remove());
+  }
   const base=render;
-  render=function(...a){const r=base.apply(this,a);try{hero();}catch(e){console.warn('holo',e);}return r;};
+  render=function(...a){const r=base.apply(this,a);try{hero();recap();}catch(e){console.warn('holo',e);}return r;};
   try{hero();}catch(e){console.warn('holo',e);}
 })();

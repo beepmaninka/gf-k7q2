@@ -47,6 +47,11 @@
       if(picked){layer(pickC,a,x=>x===picked?{rgb:tint(x).rgb,gain:1.5}:null);if(zoom&&view!=='both')setView(BACK.includes(m)?'back':'front');}
       return view;
     }
+    // Istakni više skupina odjednom (npr. sve spremne); prazan popis vraća puni prikaz
+    function focus(list){
+      picked=null;el.classList.toggle('has-pick',list.length>0);
+      if(list.length)layer(pickC,a,x=>list.includes(x)?{rgb:tint(x).rgb,gain:1.25}:null);
+    }
     function hit(e){
       const r=scene.getBoundingClientRect(),cx=(e.clientX-r.left)/r.width*a.w,cy=(e.clientY-r.top)/r.height*a.h;
       // najbliži mišić unutar ~14 px prsta
@@ -57,7 +62,7 @@
     }
     scene.addEventListener('click',e=>{const m=hit(e),next=m===picked?null:m;pick(next,false);onPick?.(next);});
     setView('both');
-    return {pick,setView};
+    return {pick,setView,focus};
   }
   window.gymfitMap={mount};
 })();

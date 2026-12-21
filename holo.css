@@ -84,3 +84,35 @@ h1,.gx-title strong,.gx-sec-head strong,.coach-head h2{text-shadow:0 0 26px #9db
 .pro-ring,.gx-rings svg{overflow:visible}
 .pro-today{overflow:hidden}
 .gx-rings .gx-ring{filter:none}
+
+/* Oporavak: tijelo bez okvira, stopljeno s pozadinom od ruba do ruba */
+.bp-ready{margin:4px 2px 0;position:relative;z-index:1}
+.bp-ready h2{margin:4px 0 6px;font:italic 800 44px/.95 var(--display);letter-spacing:-.01em;text-shadow:0 0 26px #9dbcf540}
+.bp-ready p{margin:0;font-size:14px;color:var(--muted)}
+.bp-stage.has-map{width:auto;margin:6px -16px 0}
+.bp-stage.has-map .mm{background:radial-gradient(60% 46% at 50% 46%,#4a6ab82e,transparent 100%);border-radius:0;height:auto;overflow:visible;padding-block:14px 0}
+.bp-stage.has-map .mm:is([data-view=front],[data-view=back]){padding-block:44px 22px}
+.bp-stage.has-map .mm[data-view=front] .mm-scene{transform:scale(1.12) translateX(22.4%)}.bp-stage.has-map .mm[data-view=back] .mm-scene{transform:scale(1.12) translateX(-21.6%)}
+.bp-recovery{overflow-x:clip}
+.bp-stage.has-map .mm-scene{max-width:none;-webkit-mask-image:none;mask-image:none}
+.mm::after{display:none}
+.bp-stage.has-map .mm{-webkit-mask-image:linear-gradient(90deg,#000,#000);mask-image:linear-gradient(90deg,#000,#000)}
+.bp-stage.has-map .mm:is([data-view=front],[data-view=back]){-webkit-mask-image:linear-gradient(90deg,transparent 22%,#000 27%,#000 73%,transparent 78%);mask-image:linear-gradient(90deg,transparent 22%,#000 27%,#000 73%,transparent 78%)}
+.m3d-tip{left:18px}
+.bp-stage.has-map .mm-views{margin-top:-14px;position:relative;z-index:2;background:linear-gradient(180deg,#ffffff1f,#ffffff0a),#1a22366b;border:0;box-shadow:0 1px 1px -.5px #ffffff99 inset,0 0 0 .5px #ffffff1f}
+.mm-views button[aria-pressed=true]{background:linear-gradient(180deg,#ffffff40,#ffffff1a);box-shadow:0 1px 1px -.5px #ffffffb3 inset}
+.bp-legend button{--c:#b0bed6;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:2px 7px;min-height:58px;padding:8px 2px;border-radius:14px;background:#a9c0f50d;border:1px solid #9dbcf51f;color:var(--text)}
+.bp-legend button span{all:unset;grid-column:1/-1;font-size:11px;color:var(--muted);text-align:center;white-space:nowrap}
+.bp-legend button i{width:10px;height:10px;box-shadow:none!important}
+.bp-legend button b{font-size:22px}
+.bp-legend button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.bp-legend button:disabled{opacity:.4}
+.bp-rec-row[hidden]{display:none}
+
+/* Sažetak treninga: tijelo s mišićima koje je trening pogodio */
+.recap-hero{padding:22px 18px 18px!important}
+.hx-recap{position:relative;margin:6px -18px -6px;opacity:0;transition:opacity .9s;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.hx-recap.is-on{opacity:1}
+.hx-recap .mm{display:block}.hx-recap .mm-scene{max-width:none;-webkit-mask-image:none;mask-image:none}
+.recap-hero .recap-metric{background:#a9c0f512;border:1px solid #9dbcf524}
+.recap-hero .recap-metric strong{color:#fff}

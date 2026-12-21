@@ -80,21 +80,31 @@
   }
   window.gymfitRecovery={info:recoveryInfo,label:STATE_LABEL};
 
+  // Odgovor na "što danas mogu trenirati": skupina je spremna kad nijedan njezin glavni mišić nije umoran ni u oporavku
+  function readyFor(info,days){
+    const G=[['gornji dio',['Prsa','Leđa','Ramena']],['noge',['Kvadricepsi','Stražnja loža','Gluteusi']],['trup',['Core']]];
+    const wait=ms=>Math.max(0,...ms.map(m=>{const x=info.get(m);return x&&(x.state==='bad'||x.state==='mid')?Math.max(1,x.h):0;}));
+    const ok=G.filter(g=>!wait(g[1])),no=G.filter(g=>wait(g[1])).map(g=>[g[0],wait(g[1])]);
+    const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' i '+a.at(-1);
+    const cap=t=>t[0].toUpperCase()+t.slice(1);
+    const inH=h=>h<24?`spreman za ${h} h`:h<36?'spreman sutra':`spreman za ${Math.round(h/24)} dana`;
+    const title=ok.length===G.length?'Cijelo tijelo':ok.length?cap(join(ok.map(g=>g[0]))):'Odmor ili kardio';
+    const since=days==null?'':days===0?'Trenirao si danas. ':days===1?'Zadnji trening bio je jučer. ':`Zadnji trening prije ${days} dana. `;
+    return {title,text:since+(no.length?no.map(([n,h])=>cap(n)+' '+(n==='noge'?inH(h).replace('spreman','spremne'):inH(h))).join(' · ')+'.':'Sve glavne skupine su odmorne.')};
+  }
+
   function recoveryPanel(){
     const all=[...new Set([...Object.keys(FRONT),...Object.keys(BACK)])];
     const info=recoveryInfo(all);
-    const fresh=all.filter(m=>info.get(m).state==='good').length;
     const last=real()[0];
     const days=last?Math.floor((Date.now()-new Date(last.date))/DAY):null;
     const order={bad:0,mid:1,good:2,idle:3};
     const rows=all.map(m=>({m,...info.get(m)})).sort((a,b)=>order[a.state]-order[b.state]||a.r-b.r);
     const counts=Object.fromEntries(Object.keys(order).map(k=>[k,rows.filter(x=>x.state===k).length]));
     const label=x=>x.state==='idle'?(x.last==null?'Nije treniran':`${Math.floor(x.last/24)} d bez treninga`):x.state==='good'?'Spremno':x.h?'za '+(x.h>=24?Math.round(x.h/24)+' d':x.h+' h'):'Uskoro';
+    const ready=readyFor(info,days);
     const panel=node(`<section class="bp-recovery">
-      <div class="bp-rec-stats">
-        <div><strong data-countup="${days??0}">0</strong><small>${days===1?'dan':'dana'} od zadnjeg<br>treninga</small></div>
-        <div><strong data-countup="${fresh}">0</strong><small>spremnih mišićnih<br>skupina</small></div>
-      </div>
+      <div class="bp-ready"><small class="eyebrow">Danas možeš</small><h2>${ready.title}</h2><p>${ready.text}</p></div>
       <div class="bp-stage" data-face="front">
         <div class="mm" role="img" aria-label="Karta oporavka mišića sprijeda i straga. Dodirni mišić za detalje."></div>
         <div class="bp-flip">${figure(FRONT,info,'front')}${figure(BACK,info,'back')}</div>
@@ -102,14 +112,14 @@
         <div class="m3d-tip" hidden></div>
         <div class="mm-views" role="group" aria-label="Prikaz tijela"><button type="button" data-view="front" aria-pressed="false">Sprijeda</button><button type="button" data-view="both" aria-pressed="true">Oboje</button><button type="button" data-view="back" aria-pressed="false">Straga</button></div>
       </div>
-      <div class="bp-legend">${['bad','mid','good','idle'].map(k=>`<span data-state="${k}"><i></i>${STATE_LABEL[k]}<b>${counts[k]}</b></span>`).join('')}</div>
+      <div class="bp-legend">${['bad','mid','good','idle'].map(k=>`<button type="button" data-state="${k}" aria-pressed="false" ${counts[k]?'':'disabled'}><i></i><b>${counts[k]}</b><span>${STATE_LABEL[k]}</span></button>`).join('')}</div>
       <div class="bp-rec-list">${rows.map((x,i)=>`<button type="button" class="bp-rec-row" data-state="${x.state}" data-muscle="${esc(x.m)}" style="--r:${(x.state==='idle'?0:x.r*100).toFixed(0)}%;--i:${i}"><b>${esc(x.m)}</b><span class="bp-rec-bar"><i></i></span><em><strong>${x.state==='idle'?'—':Math.round(x.r*100)+' %'}</strong>${label(x)}</em></button>`).join('')}</div>
       <small class="pro-foot">Oporavak iz broja radnih serija po mišiću u zadnjih 5 dana (pun oporavak 48–72 h). Sivo: mišić nije treniran 10+ dana.</small>
     </section>`);
     const stage=panel.querySelector('.bp-stage');
     const tip=panel.querySelector('.m3d-tip');
     const showTip=m=>{if(!m){tip.hidden=true;return;}const x=info.get(m);if(!x){tip.hidden=true;return;}
-      tip.hidden=false;tip.dataset.state=x.state;tip.innerHTML=`<b>${esc(m)}</b><span>${STATE_LABEL[x.state]}${x.state==='idle'?'':' · '+Math.round(x.r*100)+' %'}</span><small>${label(x)}</small>`;};
+      tip.hidden=false;tip.dataset.state=x.state;tip.innerHTML=`<b>${esc(m)}</b><span>${STATE_LABEL[x.state]}${x.state==='idle'?'':' · '+Math.round(x.r*100)+' %'}</span>${x.state==='good'?'':`<small>${label(x)}</small>`}`;};
     const pickRow=m=>panel.querySelectorAll('.bp-rec-row').forEach(x=>x.classList.toggle('is-picked',x.dataset.muscle===m));
     panel.querySelector('.bp-turn').onclick=()=>{
       const back=stage.dataset.face==='front';stage.dataset.face=back?'back':'front';
@@ -117,9 +127,19 @@
     };
     let map=null;
     const markView=v=>panel.querySelectorAll('.mm-views button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
-    window.gymfitMap?.mount(stage.querySelector('.mm'),{states:info,onPick:m=>{showTip(m);pickRow(m);}})
+    window.gymfitMap?.mount(stage.querySelector('.mm'),{states:info,onPick:m=>{filter(null);showTip(m);pickRow(m);}})
       .then(v=>{map=v;stage.classList.add('has-map');}).catch(()=>{}); // bez slike ostaje SVG figura
     panel.querySelectorAll('.mm-views button').forEach(b=>b.onclick=()=>{map?.setView(b.dataset.view);markView(b.dataset.view);});
+    // Legenda je filter: istakne skupine tog stanja na tijelu i u popisu
+    const legend=[...panel.querySelectorAll('.bp-legend button')];
+    const filter=k=>{
+      legend.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.state===k)));
+      panel.querySelectorAll('.bp-rec-row').forEach(r=>{r.hidden=!!k&&r.dataset.state!==k;});
+    };
+    legend.forEach(b=>b.onclick=()=>{
+      const k=b.getAttribute('aria-pressed')==='true'?null:b.dataset.state;
+      filter(k);showTip(null);pickRow(null);map?.focus(k?rows.filter(x=>x.state===k).map(x=>x.m):[]);
+    });
     panel.querySelectorAll('.bp-rec-row').forEach(b=>b.onclick=()=>{
       const m=b.dataset.muscle;
       if(map){markView(map.pick(m));showTip(m);}
