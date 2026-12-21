@@ -5,6 +5,10 @@
 import * as THREE from './vendor/three.module.min.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {MeshoptDecoder} from './vendor/meshopt_decoder.module.js';
+import {EffectComposer} from './vendor/pp/EffectComposer.js';
+import {RenderPass} from './vendor/pp/RenderPass.js';
+import {UnrealBloomPass} from './vendor/pp/UnrealBloomPass.js';
+import {OutputPass} from './vendor/pp/OutputPass.js';
 
 const COLORS={bad:0xff3548,mid:0xffc93c,good:0x35ef91,idle:0x9aaecb};
 const MUSCLES=['Prsa','Ramena','Biceps','Triceps','Podlaktice','Core','Leđa','Trapez','Gluteusi','Pregibači kuka','Kvadricepsi','Aduktori','Stražnja loža','Listovi'];
@@ -12,16 +16,26 @@ const BACK=['Leđa','Triceps','Gluteusi','Stražnja loža','Listovi','Trapez'];
 
 const modelReady=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(new URL('./models/ecorche-gymfit.glb',import.meta.url).href);
 
-// Hologram materijal: tamno plavo tijelo, cijan rub (fresnel), mišići svijetle u boji stanja.
-function holo({color,emissive,ei,rim,ri,opacity=1}){
-  const m=new THREE.MeshStandardMaterial({color,emissive,emissiveIntensity:ei,roughness:.42,metalness:.1,transparent:opacity<1,opacity});
-  m.userData.rim={value:new THREE.Color(rim)};m.userData.ri={value:ri};
+// Hologram materijal: AO i tetive iz boja modela, vlakna mišića u shaderu, cijan rub (fresnel), sjaj u boji stanja.
+function holo({color,rim,ri,glow=0x000000,gi=0,fib=.6,fibCol=0x9fe6ff}){
+  const m=new THREE.MeshStandardMaterial({color,roughness:.9,metalness:0,vertexColors:true});
+  const u=m.userData;u.rim={value:new THREE.Color(rim)};u.ri={value:ri};u.glow={value:new THREE.Color(glow)};u.gi={value:gi};u.fib={value:fib};u.fibCol={value:new THREE.Color(fibCol)};
   m.onBeforeCompile=sh=>{
-    sh.uniforms.uRim=m.userData.rim;sh.uniforms.uRi=m.userData.ri;
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uRim;uniform float uRi;')
+    Object.assign(sh.uniforms,{uRim:u.rim,uRi:u.ri,uGlow:u.glow,uGi:u.gi,uFib:u.fib,uFibCol:u.fibCol});
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 _fiber;varying vec3 vObjP;varying vec3 vObjN;varying vec3 vFib;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvObjP=position;vObjN=normal;vFib=_fiber;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uRim;uniform float uRi;uniform vec3 uGlow;uniform float uGi;uniform float uFib;uniform vec3 uFibCol;varying vec3 vObjP;varying vec3 vObjN;varying vec3 vFib;float gLine;')
+      .replace('#include <color_fragment>',`
+float mxc=max(vColor.r,max(vColor.g,vColor.b)),mnc=min(vColor.r,min(vColor.g,vColor.b));
+float ao=clamp(mxc*1.1,0.,1.);float tendon=clamp((mnc/max(.001,mxc)-.4)*2.2,0.,1.);
+diffuseColor.rgb=diffuse*(.3+.7*ao)*(1.+.3*tendon);
+vec3 ft=cross(normalize(vFib+1e-5),normalize(vObjN));float fl=length(ft);ft=ft/max(fl,1e-4);
+float fu=dot(vObjP,ft)*430.+sin(dot(vObjP,vFib)*40.)*1.6;float fw=fwidth(fu);
+gLine=smoothstep(.35,1.,.5+.5*cos(fu))*(1.-smoothstep(1.2,3.,fw))*smoothstep(.15,.5,fl)*uFib*(1.-tendon*.7);
+diffuseColor.rgb*=1.-.45*gLine;`)
       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-float fr=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.2);
-totalEmissiveRadiance+=uRim*fr*uRi;`);
+float fr=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.4);
+totalEmissiveRadiance+=uRim*fr*uRi+uGlow*uGi*(.25+.9*ao*(1.-fr)+.9*fr)+uFibCol*gLine*(.06+uGi*.35)*(1.-fr);`);
   };
   return m;
 }
@@ -32,11 +46,11 @@ function mount(el,{states,onPick}={}){
   try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});}catch(e){canvas.remove();return null;}
   renderer.setPixelRatio(Math.min(1.75,window.devicePixelRatio||1));
   renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.NeutralToneMapping;renderer.toneMappingExposure=.95;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.85;renderer.setClearColor(0x02050b,1);
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(26,1,.1,20);camera.position.set(0,.98,4.4);camera.lookAt(0,.9,0);
   scene.add(new THREE.HemisphereLight(0x9fd8ff,0x0a1020,1.1));
-  const key=new THREE.DirectionalLight(0xdff3ff,1.7);key.position.set(1.2,2.6,2.8);scene.add(key);
+  const key=new THREE.DirectionalLight(0xdff3ff,1.2);key.position.set(1.2,2.6,2.8);scene.add(key);
   const fillL=new THREE.DirectionalLight(0x5bcfff,1.0);fillL.position.set(-2.2,1.2,1.5);scene.add(fillL);
   const back1=new THREE.DirectionalLight(0x5bcfff,2.4);back1.position.set(-2,1.8,-2.6);scene.add(back1);
   const back2=new THREE.DirectionalLight(0x4f7dff,1.6);back2.position.set(2.2,1.4,-2.4);scene.add(back2);
@@ -46,9 +60,11 @@ function mount(el,{states,onPick}={}){
   const ring=new THREE.Mesh(new THREE.RingGeometry(.4,.41,128),new THREE.MeshBasicMaterial({color:0xff3548,transparent:true,opacity:.4}));
   ring.rotation.x=-Math.PI/2;ring.position.y=.005;scene.add(ring);
 
+  const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
+  const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.65,.55,.5);composer.addPass(bloom);composer.addPass(new OutputPass());
   const SC=Object.fromEntries(Object.entries(COLORS).map(([k,v])=>[k,new THREE.Color(v)]));
-  const bodyMat=holo({color:0x123150,emissive:0x082038,ei:.5,rim:0x5bcfff,ri:1.45});
-  const boneMat=holo({color:0x1a3e60,emissive:0x0c2c48,ei:.45,rim:0x7fdcff,ri:1.2});
+  const bodyMat=holo({color:0x3d7db0,rim:0x6fd8ff,ri:.75,glow:0x10385a,gi:.3,fib:0});
+  const boneMat=holo({color:0x4486b8,rim:0x7fdcff,ri:.8,glow:0x0d3a5c,gi:.2,fib:0});
   const body=new THREE.Group();scene.add(body);
   const pickables=[],muscleMeshes=[];let loaded=false;
   let stateArr=MUSCLES.map(()=>'idle'),picked=null,t0=performance.now();
@@ -57,12 +73,13 @@ function mount(el,{states,onPick}={}){
     for(const m of muscleMeshes){
       const g=m.userData.gf,st=stateArr[g]||'idle',c=SC[st],mat=m.material;
       const isSel=picked!=null&&MUSCLES[g]===picked,dim=picked!=null&&!isSel;
-      if(st==='idle'){mat.color.set(0x3a5578);mat.emissive.set(0x1c3350);mat.emissiveIntensity=.5;mat.userData.rim.value.set(0xb8d4f0);mat.userData.ri.value=1.1;}
-      else{mat.color.copy(c).multiplyScalar(.42);mat.emissive.copy(c);mat.emissiveIntensity=.16;mat.userData.rim.value.copy(c).lerp(new THREE.Color(0xffffff),.15);mat.userData.ri.value=1.9;}
-      if(isSel){mat.emissiveIntensity+=.25+.45*pulse;mat.userData.ri.value+=.8*pulse;}
-      if(dim){mat.emissiveIntensity*=.35;mat.userData.ri.value*=.5;mat.color.multiplyScalar(.6);}
+      const U=mat.userData;
+      if(st==='idle'){mat.color.set(0x5d7fa6);U.glow.value.set(0x2a4868);U.gi.value=.45;U.rim.value.set(0xbfd8f2);U.ri.value=1.0;U.fibCol.value.set(0xd6e6ff);}
+      else{mat.color.copy(c).multiplyScalar(.5);U.glow.value.copy(c);U.gi.value=.55;U.rim.value.copy(c).lerp(new THREE.Color(0xffffff),.3);U.ri.value=1.1;U.fibCol.value.copy(c).lerp(new THREE.Color(0xffffff),.5);}
+      if(isSel){U.gi.value+=.25+.45*pulse;U.ri.value+=.6*pulse;}
+      if(dim){U.gi.value*=.35;U.ri.value*=.5;mat.color.multiplyScalar(.55);}
     }
-    const d=picked!=null?.45:1;bodyMat.emissiveIntensity=.55*d;boneMat.emissiveIntensity=.5*d;bodyMat.userData.ri.value=1.25*(picked!=null?.6:1);
+    const d=picked!=null?.5:1;bodyMat.userData.gi.value=.3*d;boneMat.userData.gi.value=.2*d;bodyMat.userData.ri.value=.75*d;
   }
   function paint(st){stateArr=MUSCLES.map(n=>st?.get(n)?.state??'idle');if(loaded)colorize();}
   paint(states);
@@ -71,7 +88,7 @@ function mount(el,{states,onPick}={}){
     if(disposed)return;
     const root=gltf.scene.clone(true);
     root.traverse(o=>{if(!o.isMesh)return;const kind=o.userData.kind;
-      if(kind==='muscle'){o.material=holo({color:0x1f4a70,emissive:0x123a5c,ei:.6,rim:0x8fe3ff,ri:1.3});muscleMeshes.push(o);}
+      if(kind==='muscle'){o.material=holo({color:0x3d7db0,rim:0x6fd8ff,ri:.75,glow:0x10385a,gi:.3,fib:0});muscleMeshes.push(o);}
       else o.material=kind==='bone'?boneMat:bodyMat;
       pickables.push(o);});
     const box=new THREE.Box3().setFromObject(root),c=new THREE.Vector3();box.getCenter(c);
@@ -103,7 +120,7 @@ function mount(el,{states,onPick}={}){
   }
   let spinTo=null;
 
-  function resize(){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();dirty=true;}
+  function resize(){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(w,h);bloom.resolution.set(w/2,h/2);camera.aspect=w/h;camera.updateProjectionMatrix();dirty=true;}
   const ro=new ResizeObserver(resize);ro.observe(el);resize();
 
   let lastPaint=0,visible=true,raf=0,lastT=performance.now(),intro=0;
@@ -126,7 +143,7 @@ function mount(el,{states,onPick}={}){
         body.rotation.y=rotY;body.position.y=(1-e)*-.15;body.scale.setScalar(.92+.08*e);
         ring.material.opacity=.35*e;
         if(picked!=null)colorize(now);
-        renderer.render(scene,camera);dirty=false;
+        composer.render();dirty=false;
       }
       raf=requestAnimationFrame(frame);
     });
