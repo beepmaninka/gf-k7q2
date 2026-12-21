@@ -1,0 +1,1 @@
+Body model: MakeHuman base mesh, targets and skinning weights (CC0), https://github.com/makehumancommunity/makehuman
