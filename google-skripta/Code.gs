@@ -78,6 +78,7 @@ function ok_(token) { return token && token === PropertiesService.getScriptPrope
 function out_(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }
 
 function doGet(e) {
+  if (e.parameter.code && e.parameter.state) return withingsHandleCallback_(e);
   if (!ok_(e.parameter.token)) return out_({ ok: false, error: 'token' });
   const want = (e.parameter.parts || 'health,plan,seed').split(',');
   const res = { ok: true, at: new Date().toISOString() };
@@ -133,4 +134,106 @@ function normalize_(v) {
     return d.map((date, i) => ({ date: date.trim(), value: parseFloat(String(x[i]).replace(',', '.')) })).filter(r => r.date && isFinite(r.value));
   }
   return [];
+}
+
+// ===== WITHINGS (direktno, bez iOS Prečaca) =====
+// Script properties: WITHINGS_CLIENT_ID, WITHINGS_SECRET (upisuje Samir), WITHINGS_REFRESH (sprema skripta).
+// Callback URL u Withings developer appu = ovaj web app /exec URL.
+const WITHINGS_API = 'https://wbsapi.withings.net';
+
+function withingsCallbackUrl_() { return ScriptApp.getService().getUrl(); }
+
+// 1) Pokreni u editoru: u logu dobiješ link, otvori ga i odobri pristup.
+function withingsAuthLink() {
+  const p = PropertiesService.getScriptProperties();
+  const state = Utilities.getUuid().replace(/-/g, '');
+  p.setProperty('WITHINGS_STATE', state);
+  const url = 'https://account.withings.com/oauth2_user/authorize2?response_type=code' +
+    '&client_id=' + encodeURIComponent(p.getProperty('WITHINGS_CLIENT_ID')) +
+    '&scope=' + encodeURIComponent('user.info,user.metrics,user.activity') +
+    '&redirect_uri=' + encodeURIComponent(withingsCallbackUrl_()) +
+    '&state=' + state;
+  Logger.log(url);
+  return url;
+}
+
+// 2) Withings vrati korisnika na /exec?code=…&state=… — doGet to prosljeđuje ovamo.
+function withingsHandleCallback_(e) {
+  const p = PropertiesService.getScriptProperties();
+  if (!e.parameter.state || e.parameter.state !== p.getProperty('WITHINGS_STATE')) {
+    return HtmlService.createHtmlOutput('GYMFIT: neispravan state, pokreni withingsAuthLink ponovno.');
+  }
+  const r = withingsToken_({ grant_type: 'authorization_code', code: e.parameter.code, redirect_uri: withingsCallbackUrl_() });
+  p.deleteProperty('WITHINGS_STATE');
+  if (!r.ok) return HtmlService.createHtmlOutput('GYMFIT: Withings greška ' + r.error);
+  if (!ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'withingsSync')) {
+    ScriptApp.newTrigger('withingsSync').timeBased().everyHours(6).create();
+  }
+  const n = withingsSync();
+  return HtmlService.createHtmlOutput('<h2 style="font-family:sans-serif">GYMFIT ✓ Withings spojen</h2><p style="font-family:sans-serif">Povučeno mjerenja: ' + n + '. Možeš zatvoriti ovu stranicu.</p>');
+}
+
+function withingsToken_(extra) {
+  const p = PropertiesService.getScriptProperties();
+  const payload = Object.assign({ action: 'requesttoken', client_id: p.getProperty('WITHINGS_CLIENT_ID'), client_secret: p.getProperty('WITHINGS_SECRET') }, extra);
+  const res = JSON.parse(UrlFetchApp.fetch(WITHINGS_API + '/v2/oauth2', { method: 'post', payload: payload, muteHttpExceptions: true }).getContentText());
+  if (res.status !== 0) return { ok: false, error: res.status + ' ' + (res.error || '') };
+  p.setProperty('WITHINGS_REFRESH', res.body.refresh_token);
+  p.setProperty('WITHINGS_ACCESS', res.body.access_token);
+  p.setProperty('WITHINGS_EXPIRES', String(Date.now() + (res.body.expires_in - 300) * 1000));
+  return { ok: true };
+}
+
+function withingsAccess_() {
+  const p = PropertiesService.getScriptProperties();
+  if (Number(p.getProperty('WITHINGS_EXPIRES') || 0) > Date.now()) return p.getProperty('WITHINGS_ACCESS');
+  if (!p.getProperty('WITHINGS_REFRESH')) throw new Error('Withings nije spojen');
+  const r = withingsToken_({ grant_type: 'refresh_token', refresh_token: p.getProperty('WITHINGS_REFRESH') });
+  if (!r.ok) throw new Error('Withings refresh: ' + r.error);
+  return p.getProperty('WITHINGS_ACCESS');
+}
+
+function withingsCall_(path, payload) {
+  const res = JSON.parse(UrlFetchApp.fetch(WITHINGS_API + path, {
+    method: 'post', payload: payload, muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + withingsAccess_() }
+  }).getContentText());
+  if (res.status !== 0) throw new Error('Withings ' + path + ' status ' + res.status);
+  return res.body;
+}
+
+// 3) Svakih 6 h: zadnjih 30 dana mjerenja s vage + korake/kalorije → gymfit-health.json
+function withingsSync() {
+  const days = 30, now = Math.floor(Date.now() / 1000), start = now - days * 86400;
+  const fresh = { weight: [], bodyFat: [], restingHR: [], steps: [], activeEnergy: [] };
+  const typeKey = { 1: 'weight', 6: 'bodyFat', 11: 'restingHR' };
+  let offset = 0, more = 1;
+  while (more) {
+    const body = withingsCall_('/measure', Object.assign({ action: 'getmeas', meastypes: '1,6,11', category: 1, startdate: start, enddate: now }, offset ? { offset: offset } : {}));
+    for (const g of body.measuregrps || []) {
+      const date = new Date(g.date * 1000).toISOString();
+      for (const m of g.measures) if (typeKey[m.type]) fresh[typeKey[m.type]].push({ date: date, value: Math.round(m.value * Math.pow(10, m.unit) * 100) / 100, source: 'Withings' });
+    }
+    more = body.more ? 1 : 0; offset = body.offset || 0;
+  }
+  const ymd = d => Utilities.formatDate(d, 'Europe/Zagreb', 'yyyy-MM-dd');
+  offset = 0; more = 1;
+  while (more) {
+    const body = withingsCall_('/v2/measure', Object.assign({ action: 'getactivity', startdateymd: ymd(new Date(start * 1000)), enddateymd: ymd(new Date()), data_fields: 'steps,calories' }, offset ? { offset: offset } : {}));
+    for (const a of body.activities || []) {
+      const date = a.date + 'T12:00:00+01:00';
+      if (a.steps != null) fresh.steps.push({ date: date, value: a.steps, source: 'Withings' });
+      if (a.calories != null) fresh.activeEnergy.push({ date: date, value: Math.round(a.calories), source: 'Withings' });
+    }
+    more = body.more ? 1 : 0; offset = body.offset || 0;
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const data = Object.assign(mergeHealth_(read_(PARTS.health)?.data, fresh), { updatedAt: new Date().toISOString(), withingsAt: new Date().toISOString() });
+    write_(PARTS.health, data);
+  } finally { lock.releaseLock(); }
+  const n = fresh.weight.length + fresh.steps.length;
+  Logger.log('Withings: težina ' + fresh.weight.length + ', masnoća ' + fresh.bodyFat.length + ', dani koraka ' + fresh.steps.length);
+  return n;
 }
