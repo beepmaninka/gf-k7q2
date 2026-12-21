@@ -34,5 +34,5 @@
   window.gymfitImport=applyImport;
   renderBuilder=function(){};
   seedBanner();
-  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const up=()=>reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up();});setInterval(up,30*60*1000);}).catch(()=>{});
 })();
