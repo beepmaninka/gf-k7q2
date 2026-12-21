@@ -165,3 +165,29 @@ dialog[open]{animation:proSheet .38s var(--ease-out)}
   body{overflow:hidden}
 }
 @keyframes proRotate{0%,30%{transform:rotate(-90deg)}70%,100%{transform:rotate(0)}}
+
+/* ---------- Koraci i energija ---------- */
+.pro-bars{position:relative}
+.pro-bars::after{content:"";position:absolute;left:0;right:0;bottom:calc((100% - 15px) * var(--goal) / 100 + 15px);border-top:1.5px dashed #5fd6a4aa;pointer-events:none}
+.pro-bars-goal{position:absolute;right:0;bottom:calc((100% - 15px) * var(--goal) / 100 + 18px);font-size:10px;font-weight:700;color:var(--good)}
+
+.pro-energy h2{margin:2px 0 0;font-family:var(--display);font-style:italic;font-size:34px}
+.pro-energy h2 small{font-family:Inter,sans-serif;font-style:normal;font-size:13px;font-weight:500}
+.pro-ebars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:130px;margin-top:14px}
+.pro-ebar{display:grid;grid-template-rows:1fr auto;gap:4px;padding:0;border:0;background:none;color:var(--muted);min-height:0}
+.pro-ebar-stack{display:flex;flex-direction:column-reverse;justify-content:flex-start;border-radius:8px;overflow:hidden;transform-origin:bottom;animation:proGrow .7s var(--d) var(--ease-out) backwards}
+.pro-ebar-stack i{display:block;width:100%}
+.pro-ebar-stack i.b,.pro-legend i.b{background:#ffffff2e}
+.pro-ebar-stack i.a,.pro-legend i.a{background:linear-gradient(var(--accent-soft),var(--accent))}
+.pro-ebar small{font-size:10px}
+.pro-ebar.is-sel .pro-ebar-stack{outline:2px solid var(--text);outline-offset:2px}
+.pro-ebar.is-sel small{color:var(--text);font-weight:700}
+.pro-legend{display:flex;gap:14px;margin-top:8px;font-size:11.5px;color:var(--muted)}
+.pro-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.pro-eday{margin-top:12px;padding:12px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff0d;animation:proFadeIn .3s var(--ease-out)}
+.pro-eday .row strong{text-transform:capitalize}
+.pro-eday .row span{font-weight:800;font-variant-numeric:tabular-nums}
+.pro-act{display:flex;justify-content:space-between;gap:10px;padding:9px 0 0;margin-top:9px;border-top:1px solid #ffffff0d;font-size:13.5px}
+.pro-act span{color:var(--muted);text-align:right}
+.pro-act[data-tone=good] b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);margin-right:7px;vertical-align:1px}
+.pro-act[data-tone=mid] b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mid);margin-right:7px;vertical-align:1px}

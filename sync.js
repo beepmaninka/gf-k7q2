@@ -40,6 +40,9 @@
     for(const s of h.steps??[]){const d=String(s.date).slice(0,10);days.set(d,{...(days.get(d)??{date:d}),steps:Math.round(s.value)});}
     for(const s of h.restingHR??[]){const d=String(s.date).slice(0,10);days.set(d,{...(days.get(d)??{date:d}),rhr:Math.round(s.value)});}
     for(const s of h.activeEnergy??[]){const d=String(s.date).slice(0,10);days.set(d,{...(days.get(d)??{date:d}),kcal:Math.round(s.value)});}
+    for(const s of h.totalEnergy??[]){const d=String(s.date).slice(0,10);days.set(d,{...(days.get(d)??{date:d}),total:Math.round(s.value)});}
+    for(const s of h.distance??[]){const d=String(s.date).slice(0,10);days.set(d,{...(days.get(d)??{date:d}),m:Math.round(s.value)});}
+    data.healthWorkouts=(h.workouts??[]).filter(w=>w&&w.date).sort((a,b)=>a.date<b.date?1:-1).slice(0,80);
     data.healthDays=[...days.values()].sort((a,b)=>a.date<b.date?1:-1).slice(0,60);
     return fresh.length;
   }
@@ -66,6 +69,7 @@
         serije:s.sets.map(x=>({id:x.id,vježba:moves[x.id]?.[0],kg:x.weight,pon:x.reps,osjećaj:x.effort,rir:x.rir}))})),
       kardio:(data.cardioHistory??[]).slice(0,20).map(k=>({datum:dateKey(new Date(k.date)),vrsta:k.type,minuta:Math.round(k.seconds/60),km:k.distance?Math.round(k.distance/10)/100:undefined})),
       mjerenja:(data.measurements??[]).slice(0,30).map(m=>({datum:dateKey(new Date(m.date)),kg:m.kg,masnoća:m.fat||undefined,izvor:m.source})),
+      ciljKoraka:data.personalTargets?.steps??8500,
       trenutniPlan:data.coachProgram?{izrađen:data.coachProgram.updated,treninzi:data.coachProgram.sessions.map(s=>({datum:s.date,naziv:s.title}))}:null,
       katalog:c.catalog,zagrijavanje:'id 0–16',istezanje:'id 0–13'};
   }
