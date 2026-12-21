@@ -315,10 +315,76 @@
   }
   function enhance(){
     const inSession=data.active&&!data.active.ended&&!sessionMinimized&&tab==='plan';
-    todayCard();bodyCard();activityCard();hideOldHealth();consistencyCard();celebrate();
+    sessionEnhance();todayCard();bodyCard();activityCard();hideOldHealth();consistencyCard();celebrate();
     const key=tab+'|'+(inSession?'s':'');
     if(key!==lastTab&&!inSession)animateIn(view);else countUp(view);
     lastTab=key;lastActive=inSession;
+  }
+
+  // ---------- Aktivni trening ----------
+  let lastGroup=null;const lastFill=new Map();
+  function sessionProgress(){
+    const s=data.active,content=view.querySelector('.session-content');
+    if(!s||!content||content.querySelector('.pro-session-bar'))return;
+    const groups=[...new Set(s.queue.map(x=>x.group))];
+    const cur=s.queue[s.index];
+    const gi=cur?groups.indexOf(cur.group)+1:groups.length;
+    const done=s.queue.slice(0,s.index).filter(x=>!x.skipped).length;
+    const fills=groups.map(g=>{const sets=s.queue.filter(x=>x.group===g);return sets.filter(x=>s.queue.indexOf(x)<s.index).length/sets.length*100;});
+    const bar=node(`<div class="pro-session-bar" role="progressbar" aria-label="Napredak treninga" aria-valuemin="0" aria-valuemax="${s.queue.length}" aria-valuenow="${s.index}">
+      <div class="pro-session-meta"><span>Vježba <b>${gi}</b>/${groups.length}</span><span><b>${done}</b>/${s.queue.length} serija</span></div>
+      <div class="pro-session-track">${groups.map((g,i)=>`<i style="flex:${s.queue.filter(x=>x.group===g).length}" class="${cur?.group===g?'is-current':''}"><em style="width:${fills[i]}%"></em></i>`).join('')}</div></div>`);
+    content.prepend(bar);
+    bar.querySelectorAll('em').forEach((e,i)=>{
+      const key=s.started+'|'+groups[i],from=lastFill.get(key);
+      if(!reduce.matches&&from!=null&&from!==fills[i])e.animate([{width:from+'%'},{width:fills[i]+'%'}],{duration:600,easing:'cubic-bezier(.2,.8,.2,1)'});
+      lastFill.set(key,fills[i]);
+    });
+  }
+  function previousFor(next){
+    const sets=data.history.find(e=>e.sets?.some(x=>x.id===next.id))?.sets.filter(x=>x.id===next.id);
+    if(!sets?.length)return null;
+    const group=data.active.queue.filter(x=>x.group===next.group);
+    return sets[group.indexOf(next)]??sets.reduce((a,b)=>(b.weight||0)*100+b.reps>(a.weight||0)*100+a.reps?b:a);
+  }
+  function beatLast(form,next){
+    if(form.querySelector('.pro-beat')||next.dropStages||next.drop||next.toFailure||timedExercise(next.id))return;
+    const prev=previousFor(next);if(!prev)return;
+    const reps=form.elements.reps,weight=form.elements.weight;
+    if(!reps)return;
+    const w=Number(weight?.value??0),r=Number(reps.value);
+    if(Number(prev.weight||0)!==w||!(prev.reps>=r))return;
+    const goal=Number(prev.reps)+1;
+    const chip=node(`<button type="button" class="pro-beat"><span>Prošli put ${prev.reps} pon. s istom težinom</span><b>Ciljaj ${goal} ›</b></button>`);
+    chip.onclick=()=>{reps.value=Math.min(Number(reps.max)||99,goal);reps.dispatchEvent(new Event('input',{bubbles:true}));chip.classList.add('is-set');chip.querySelector('b').textContent='Cilj '+goal+' ✓';};
+    (form.querySelector('.session-set-row.is-current')??form.querySelector('.session-sets'))?.after(chip);
+  }
+  function rirChips(form,next){
+    if(form.querySelector('.pro-rir')||!form.elements.rir||timedExercise(next.id))return;
+    const cur=form.elements.rir.value;
+    const opts=[['0','0'],['1','1'],['2','2'],['3','3'],['4','4+']];
+    const box=node(`<div class="pro-rir" role="group" aria-label="Ponavljanja u rezervi"><small>Koliko si još mogao?</small><div>${opts.map(([v,l])=>`<button type="button" data-rir="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div></div>`);
+    box.querySelectorAll('[data-rir]').forEach(b=>b.onclick=()=>{
+      const v=b.dataset.rir,on=form.elements.rir.value!==v;
+      form.elements.rir.value=on?v:'';
+      if(form.elements.effort)form.elements.effort.value=!on?'Umjereno':Number(v)<=1?'Teško':Number(v)>=4?'Lagano':'Umjereno';
+      box.querySelectorAll('[data-rir]').forEach(x=>x.setAttribute('aria-pressed',String(on&&x===b)));
+      form.elements.rir.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    const anchor=form.querySelector('.pro-beat')??form.querySelector('.session-set-row.is-current')??form.querySelector('.session-sets');
+    anchor?.after(box);
+  }
+  function sessionEnhance(){
+    if(!document.body.classList.contains('show-session')||!data.active||data.active.ended)return;
+    sessionProgress();
+    const next=data.active.queue[data.active.index];
+    const form=view.querySelector('form#set');
+    if(form&&next){beatLast(form,next);rirChips(form,next);}
+    if(next&&!reduce.matches){
+      const stage=view.querySelector('.session-content .exercise-stage');
+      if(lastGroup!==null&&next.group!==lastGroup&&stage)stage.animate([{opacity:0,transform:'translateX(28px) scale(.98)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+    }
+    lastGroup=next?.group??null;
   }
 
   // ---------- Sitnice: gumbi daju taktilni odziv na dodir ----------
