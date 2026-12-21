@@ -42,8 +42,8 @@
       <radialGradient id="bpHot-${side}" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#ff8798"/><stop offset="1" stop-color="#e5304a"/></radialGradient></defs>
       <ellipse cx="100" cy="38" rx="21" ry="27" fill="url(#bpSil-${side})"/>
       <path d="${SIL}" fill="url(#bpSil-${side})"/><path d="${SIL}" fill="url(#bpSil-${side})" transform="translate(200 0) scale(-1 1)"/>
-      ${Object.entries(zones).map(([name,paths],i)=>{const f=levels.get(name)??0;
-        const v=f<.12?0:Math.min(1,Math.pow(f,.6));return `<g class="bp-muscle${v>.55?' is-hot':''}" data-muscle="${esc(name)}" style="--f:${v.toFixed(2)};--i:${i}">${paths.map(d=>`<path d="${d}"/>${mirror(d)}`).join('')}</g>`;}).join('')}
+      ${Object.entries(zones).map(([name,paths],i)=>{const st=levels.get(name)?.state??'idle';
+        return `<g class="bp-muscle" data-state="${st}" data-muscle="${esc(name)}" style="--i:${i}">${paths.map(d=>`<path d="${d}"/>${mirror(d)}`).join('')}</g>`;}).join('')}
     </svg>`;
   }
 
@@ -56,43 +56,76 @@
     }
     return map; // ≈ "svježe serije"
   }
+  function lastTrained(){
+    const now=Date.now(),map=new Map();
+    for(const s of real()){const h=(now-new Date(s.date))/36e5;for(const set of s.sets){const m=muscleNames[set.id];if(m&&!map.has(m))map.set(m,h);}}
+    return map;
+  }
+  // 4 stanja (po uzoru na Fitbod/Arvo): umorno, oporavlja se, spremno, zanemareno (nije treniran 10+ dana)
+  const IDLE_H=240;
+  function stateOf(r,lastH){
+    if(lastH==null||lastH>IDLE_H)return 'idle';
+    return r<.4?'bad':r<.85?'mid':'good';
+  }
+  const STATE_LABEL={bad:'Umorno',mid:'Oporavlja se',good:'Spremno',idle:'Zanemareno'};
   const recoveryOf=f=>Math.max(0,Math.min(1,1-f/7));
-  function hoursToFresh(f){ // kad oporavak dođe na 90 %
-    if(f<=.7)return 0;return Math.ceil(40*Math.log(f/.7));
+  function hoursToFresh(f){ // kad oporavak dođe na 85 %
+    if(f<=1.05)return 0;return Math.ceil(40*Math.log(f/1.05));
   }
 
   function recoveryPanel(){
-    const fat=fatigueMap();
+    const fat=fatigueMap(),lastH=lastTrained();
     const all=[...new Set([...Object.keys(FRONT),...Object.keys(BACK)])];
-    const levels=new Map(all.map(m=>[m,1-recoveryOf(fat.get(m)??0)]));
-    const fresh=all.filter(m=>recoveryOf(fat.get(m)??0)>=.9).length;
+    const info=new Map(all.map(m=>{const f=fat.get(m)??0,r=recoveryOf(f);return [m,{r,h:hoursToFresh(f),last:lastH.get(m),state:stateOf(r,lastH.get(m))}];}));
+    const fresh=all.filter(m=>info.get(m).state==='good').length;
     const last=real()[0];
     const days=last?Math.floor((Date.now()-new Date(last.date))/DAY):null;
-    const rows=all.map(m=>({m,r:recoveryOf(fat.get(m)??0),h:hoursToFresh(fat.get(m)??0)})).sort((a,b)=>a.r-b.r);
+    const order={bad:0,mid:1,good:2,idle:3};
+    const rows=all.map(m=>({m,...info.get(m)})).sort((a,b)=>order[a.state]-order[b.state]||a.r-b.r);
+    const counts=Object.fromEntries(Object.keys(order).map(k=>[k,rows.filter(x=>x.state===k).length]));
+    const label=x=>x.state==='idle'?(x.last==null?'Nije treniran':`${Math.floor(x.last/24)} d bez treninga`):x.state==='good'?'Spremno':x.h?'za '+(x.h>=24?Math.round(x.h/24)+' d':x.h+' h'):'Uskoro';
     const panel=node(`<section class="bp-recovery">
       <div class="bp-rec-stats">
         <div><strong data-countup="${days??0}">0</strong><small>${days===1?'dan':'dana'} od zadnjeg<br>treninga</small></div>
-        <div><strong data-countup="${fresh}">0</strong><small>svježih mišićnih<br>skupina</small></div>
+        <div><strong data-countup="${fresh}">0</strong><small>spremnih mišićnih<br>skupina</small></div>
       </div>
       <div class="bp-stage" data-face="front">
-        <div class="bp-flip">${figure(FRONT,levels,'front')}${figure(BACK,levels,'back')}</div>
+        <div class="m3d" aria-label="3D model tijela. Povuci za okretanje, dodirni mišić."></div>
+        <div class="bp-flip">${figure(FRONT,info,'front')}${figure(BACK,info,'back')}</div>
         <button type="button" class="bp-turn" aria-label="Okreni figuru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 4 0 0 0 16 2.5"/><path d="M21 12a9 4 0 0 0-16-2.5"/><path d="m17 16 2-1.5-1-2.5"/><path d="m7 8-2 1.5 1 2.5"/></svg><span>Straga</span></button>
-        <div class="bp-scale"><span>Umorno</span><i></i><span>Svježe</span></div>
+        <div class="m3d-tip" hidden></div>
+        <div class="m3d-hint">Povuci za okretanje · dodirni mišić</div>
       </div>
-      <div class="bp-rec-list">${rows.map(({m,r,h},i)=>`<button type="button" class="bp-rec-row" data-state="${r>=.9?'good':r>=.6?'mid':'bad'}" data-muscle="${esc(m)}" style="--r:${(r*100).toFixed(0)}%;--i:${i}"><b>${esc(m)}</b><span class="bp-rec-bar"><i></i></span><em>${r>=.9?'Spremno':h?'za '+(h>=24?Math.round(h/24)+' d':h+' h'):Math.round(r*100)+' %'}</em></button>`).join('')}</div>
-      <small class="pro-foot">Procjena iz broja radnih serija po mišiću u zadnjih 5 dana; oporavak traje 48–72 h.</small>
+      <div class="bp-legend">${['bad','mid','good','idle'].map(k=>`<span data-state="${k}"><i></i>${STATE_LABEL[k]}<b>${counts[k]}</b></span>`).join('')}</div>
+      <div class="bp-rec-list">${rows.map((x,i)=>`<button type="button" class="bp-rec-row" data-state="${x.state}" data-muscle="${esc(x.m)}" style="--r:${(x.state==='idle'?0:x.r*100).toFixed(0)}%;--i:${i}"><b>${esc(x.m)}</b><span class="bp-rec-bar"><i></i></span><em><strong>${x.state==='idle'?'—':Math.round(x.r*100)+' %'}</strong>${label(x)}</em></button>`).join('')}</div>
+      <small class="pro-foot">Oporavak iz broja radnih serija po mišiću u zadnjih 5 dana (pun oporavak 48–72 h). Sivo: mišić nije treniran 10+ dana.</small>
     </section>`);
     const stage=panel.querySelector('.bp-stage');
+    const tip=panel.querySelector('.m3d-tip');
+    const showTip=m=>{if(!m){tip.hidden=true;return;}const x=info.get(m);if(!x){tip.hidden=true;return;}
+      tip.hidden=false;tip.dataset.state=x.state;tip.innerHTML=`<b>${esc(m)}</b><span>${STATE_LABEL[x.state]}${x.state==='idle'?'':' · '+Math.round(x.r*100)+' %'}</span><small>${label(x)}</small>`;};
+    const pickRow=m=>panel.querySelectorAll('.bp-rec-row').forEach(x=>x.classList.toggle('is-picked',x.dataset.muscle===m));
     panel.querySelector('.bp-turn').onclick=()=>{
       const back=stage.dataset.face==='front';stage.dataset.face=back?'back':'front';
       panel.querySelector('.bp-turn span').textContent=back?'Sprijeda':'Straga';
     };
+    let view3d=null;
+    const start3d=()=>{
+      if(view3d||!window.gymfit3D||!panel.isConnected)return;
+      try{view3d=window.gymfit3D.mount(stage.querySelector('.m3d'),{states:info,onPick:m=>{showTip(m);pickRow(m);}});}catch(e){view3d=null;}
+      if(view3d)stage.classList.add('has-3d');
+    };
+    if(window.gymfit3D)requestAnimationFrame(start3d);
+    else{window.addEventListener('gymfit3d-ready',start3d,{once:true});import('./muscle3d.js').catch(()=>{});}
     panel.querySelectorAll('.bp-rec-row').forEach(b=>b.onclick=()=>{
       const m=b.dataset.muscle;
-      if(!FRONT[m]&&BACK[m]&&stage.dataset.face==='front')panel.querySelector('.bp-turn').click();
-      if(!BACK[m]&&FRONT[m]&&stage.dataset.face==='back')panel.querySelector('.bp-turn').click();
-      panel.querySelectorAll('.bp-muscle').forEach(g=>g.classList.toggle('is-picked',g.dataset.muscle===m));
-      panel.querySelectorAll('.bp-rec-row').forEach(x=>x.classList.toggle('is-picked',x===b));
+      if(view3d){view3d.pick(m);showTip(m);}
+      else{
+        if(!FRONT[m]&&BACK[m]&&stage.dataset.face==='front')panel.querySelector('.bp-turn').click();
+        if(!BACK[m]&&FRONT[m]&&stage.dataset.face==='back')panel.querySelector('.bp-turn').click();
+        panel.querySelectorAll('.bp-muscle').forEach(g=>g.classList.toggle('is-picked',g.dataset.muscle===m));
+      }
+      pickRow(m);
       stage.scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'center'});
     });
     return panel;
