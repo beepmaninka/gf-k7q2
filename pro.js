@@ -150,7 +150,8 @@
     const g=goal!=null?`<line x1="8" x2="${w-8}" y1="${Y(goal)}" y2="${Y(goal)}" class="pro-goal-line"/><text x="${w-10}" y="${Y(goal)-5}" text-anchor="end" class="pro-goal-text">cilj ${fmt1(goal)} ${unit}</text>`:'';
     const lab=t=>new Date(t).toLocaleDateString('hr-HR',{day:'numeric',month:'numeric'});
     const last=series.at(-1);
-    return `<svg class="pro-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Trend ${unit}">
+    const pts=series.map(p=>[+X(p.t).toFixed(1),+Y(p.s).toFixed(1),`${fmt1(p.s)} ${unit}`,new Date(p.t).toLocaleDateString('hr-HR',{day:'numeric',month:'numeric',year:'2-digit'})]);
+    return `<svg class="pro-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Trend ${unit}" data-pts='${JSON.stringify(pts).replace(/'/g,'&#39;')}'>
       <defs><linearGradient id="proFade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".32"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
       ${g}<path d="${area}" class="pro-area"/><g class="pro-dots">${dots}</g><path d="${line}" class="pro-line" pathLength="1"/>
       <circle cx="${X(last.t)}" cy="${Y(last.s)}" r="4.5" class="pro-last"/>
@@ -347,7 +348,7 @@
   })();
 
   // Oznaka verzije na dnu Dnevnika, da se vidi je li stigla zadnja objava.
-  const APP_VERSION='21.12. · v13';
+  const APP_VERSION='21.12. · v14';
   function versionTag(){
     if(tab!=='history'||view.querySelector('.pro-version'))return;
     const p=document.createElement('p');p.className='pro-version';p.textContent='GYMFIT verzija '+APP_VERSION;view.appendChild(p);
