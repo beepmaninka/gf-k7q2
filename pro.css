@@ -1,0 +1,111 @@
+/* GYMFIT Pro: spremnost, put do cilja, aktivnost, kontinuitet, mikroanimacije */
+:root{--good:#5fd6a4;--mid:#ffc15e;--bad:#ff6b7f;--ease-out:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+
+.pro-today,.pro-body,.pro-activity,.pro-streak{position:relative;overflow:hidden;border:1px solid var(--line-soft,#ffffff0f);background:linear-gradient(160deg,#1a1e29 0%,#141720 60%)}
+.pro-today::before{content:"";position:absolute;inset:-40% -30% auto auto;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,var(--glow,#5fd6a433),transparent 70%);pointer-events:none;animation:proBreath 6s ease-in-out infinite}
+.pro-today[data-tone=mid]{--glow:#ffc15e2e}.pro-today[data-tone=bad]{--glow:#ff6b7f30}
+@keyframes proBreath{50%{transform:scale(1.15);opacity:.7}}
+
+.pro-today-top,.pro-body-head{display:flex;gap:16px;align-items:center}
+.pro-body-head{justify-content:space-between;align-items:flex-start}
+.pro-today-text h2{margin:2px 0 4px;font-size:20px;line-height:1.15}
+.pro-today-text p{margin:0;font-size:13.5px}
+
+.pro-ring-wrap{position:relative;width:96px;height:96px;flex:none}
+.pro-ring-wrap.small{width:84px;height:84px}
+.pro-ring{width:100%;height:100%}
+.pro-ring-track{fill:none;stroke:#ffffff12;stroke-width:9}
+.pro-ring-fill{fill:none;stroke-width:9;stroke-linecap:round;stroke:var(--accent);transition:stroke-dashoffset 1.1s var(--ease-out);filter:drop-shadow(0 0 6px currentColor)}
+.pro-ring.tone-good .pro-ring-fill{stroke:var(--good);color:#5fd6a466}
+.pro-ring.tone-mid .pro-ring-fill{stroke:var(--mid);color:#ffc15e55}
+.pro-ring.tone-bad .pro-ring-fill{stroke:var(--bad);color:#ff6b7f55}
+.pro-ring-label{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.pro-ring-label strong{font-family:var(--display);font-style:italic;font-weight:800;font-size:32px;line-height:.9;font-variant-numeric:tabular-nums}
+.pro-ring-wrap.small .pro-ring-label strong{font-size:26px}
+.pro-ring-label small{font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+.pro-factors{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:14px}
+.pro-factor{background:#ffffff08;border:1px solid #ffffff0d;border-radius:12px;padding:9px 11px;display:grid;gap:2px}
+.pro-factor small{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.pro-factor span{font-size:13.5px;font-weight:600;line-height:1.25}
+.pro-factor[data-tone]::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--muted);position:relative;top:0;margin-bottom:2px}
+.pro-factor[data-tone=good]::before{background:var(--good);box-shadow:0 0 8px var(--good)}
+.pro-factor[data-tone=mid]::before{background:var(--mid)}
+.pro-factor[data-tone=bad]::before{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+
+.pro-coach-note{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--accent-surface);border:1px solid #e5304a33}
+.pro-coach-note p{margin:0;font-size:13.5px;line-height:1.35}
+.pro-chip{display:inline-flex;align-items:center;font-size:11px;font-weight:700;letter-spacing:.04em;padding:4px 8px;border-radius:999px;background:#ffffff12;color:var(--text);white-space:nowrap}
+.pro-coach-note .pro-chip{background:var(--accent);color:#fff}
+.pro-chip.good{background:#5fd6a41f;color:var(--good)}.pro-chip.bad{background:#ff6b7f1f;color:var(--bad)}
+.pro-easy{margin-top:12px;width:100%}
+.pro-foot{display:block;margin-top:12px;color:var(--muted);font-size:11.5px}
+
+.pro-big{display:flex;align-items:baseline;gap:6px;margin:2px 0}
+.pro-big strong{font-family:var(--display);font-style:italic;font-weight:800;font-size:58px;line-height:.9;font-variant-numeric:tabular-nums}
+.pro-big span{color:var(--muted);font-weight:600}
+.pro-body-head p{margin:4px 0 0;font-size:13px}
+.pro-eta{margin:14px 0 0;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.4;background:#ffffff08;border-left:3px solid var(--muted)}
+.pro-eta.good{border-color:var(--good)}.pro-eta.bad{border-color:var(--mid)}
+
+.pro-seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:#0000004d;margin:16px 0 8px}
+.pro-seg.small{margin:6px 0 0;background:transparent;padding:0;justify-content:center}
+.pro-seg button{flex:1;min-height:34px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:600;font-size:13px;padding:6px 8px;transition:background .25s var(--ease-out),color .25s}
+.pro-seg.small button{flex:0 0 auto;min-height:28px;font-size:12px;padding:4px 12px}
+.pro-seg button[aria-selected=true]{background:var(--surface-raised);color:var(--text);box-shadow:0 1px 0 #ffffff14 inset,0 4px 12px #0006}
+.pro-seg.small button[aria-selected=true]{background:#ffffff14}
+
+.pro-chart{width:100%;height:auto;display:block;overflow:visible}
+.pro-area{fill:url(#proFade);animation:proFadeIn .9s .3s var(--ease-out) backwards}
+.pro-line{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0;animation:proDraw 1.2s var(--ease-out) backwards}
+.pro-dots circle{fill:var(--accent-soft);opacity:.35}
+.pro-last{fill:var(--text);stroke:var(--accent);stroke-width:3;animation:proPop .5s 1s var(--spring) backwards;transform-box:fill-box;transform-origin:center}
+.pro-goal-line{stroke:var(--good);stroke-width:1.2;stroke-dasharray:4 4;opacity:.8}
+.pro-goal-text{fill:var(--good);font-size:10px;font-weight:700}
+.pro-axis{fill:var(--muted);font-size:10px}
+@keyframes proDraw{from{stroke-dashoffset:1}}
+@keyframes proFadeIn{from{opacity:0}}
+@keyframes proPop{from{transform:scale(0)}}
+
+.pro-activity h2{margin:2px 0 0;font-family:var(--display);font-style:italic;font-size:34px}
+.pro-activity h2 small{font-family:Inter,sans-serif;font-style:normal;font-size:13px;font-weight:500}
+.pro-bars{display:grid;grid-template-columns:repeat(14,1fr);gap:5px;align-items:end;height:120px;margin-top:16px}
+.pro-bar{height:100%;display:grid;grid-template-rows:1fr auto;gap:4px;text-align:center}
+.pro-bar i{align-self:end;height:var(--h);min-height:2px;border-radius:6px 6px 3px 3px;background:linear-gradient(#ffffff40,#ffffff1a);transform-origin:bottom;animation:proGrow .7s var(--d) var(--ease-out) backwards}
+.pro-bar.is-trained i{background:linear-gradient(var(--accent-soft),var(--accent))}
+.pro-bar.is-today i{outline:1.5px solid var(--text);outline-offset:1px}
+.pro-bar small{font-size:9.5px;color:var(--muted)}
+.pro-dot{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--accent);margin-right:4px;vertical-align:0}
+@keyframes proGrow{from{transform:scaleY(0)}}
+
+.pro-streak h2{margin:2px 0 0}
+.pro-heat{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:14px}
+.pro-heat-col{display:grid;gap:4px;text-align:center;padding:3px;border-radius:8px}
+.pro-heat-col.hit{background:#5fd6a414;box-shadow:inset 0 0 0 1px #5fd6a433}
+.pro-heat-col small{font-size:10px;color:var(--muted);font-weight:700}
+.pro-heat-col.hit small{color:var(--good)}
+.pro-heat i{aspect-ratio:1;border-radius:4px;background:#ffffff0d;animation:proPop .35s var(--d) var(--spring) backwards}
+.pro-heat i[data-l=f]{background:transparent;box-shadow:inset 0 0 0 1px #ffffff0d}
+.pro-heat i[data-l=c]{background:#ffc15e66}
+.pro-heat i[data-l="1"]{background:#e5304a66}
+.pro-heat i[data-l="2"]{background:#e5304aaa}
+.pro-heat i[data-l="3"]{background:var(--accent);box-shadow:0 0 8px #e5304a88}
+
+.pro-record{animation:proGlow 1.6s var(--ease-out)}
+@keyframes proGlow{0%{box-shadow:0 0 0 0 #ffd16699}40%{box-shadow:0 0 0 8px #ffd16622}100%{box-shadow:0 0 0 0 transparent}}
+.pro-confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999}
+
+/* taktilni odziv i glađi prijelazi */
+button,.primary,summary{transition:transform .18s var(--spring),background-color .2s,box-shadow .2s}
+.pro-press{transform:scale(.965)}
+.app-dock button svg{transition:transform .3s var(--spring)}
+.app-dock button[aria-current=page] svg{transform:translateY(-1px) scale(1.12)}
+details>summary~*{animation:proFadeIn .3s var(--ease-out)}
+dialog[open]{animation:proSheet .38s var(--ease-out)}
+@keyframes proSheet{from{transform:translateY(24px);opacity:0}}
+
+@media (prefers-reduced-motion:reduce){
+  .pro-today::before,.pro-line,.pro-area,.pro-last,.pro-bar i,.pro-heat i,.pro-record,dialog[open],details>summary~*{animation:none!important}
+  .pro-ring-fill{transition:none}
+  .pro-press{transform:none}
+}

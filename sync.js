@@ -1,6 +1,6 @@
 'use strict';
 // Drive sync preko tvoje Google Apps Script skripte.
-// Povlači: zdravlje (Prečac iz Apple Healtha), plan (Claude trener), jednokratni uvoz starih podataka.
+// Povlači: zdravlje (Withings preko skripte), plan (Claude trener), jednokratni uvoz starih podataka.
 // Šalje: dnevnik treninga, profil i katalog vježbi (da trener zna id-eve).
 (()=>{
   const KEY='gymfit.sync';
@@ -33,8 +33,8 @@
     const byDay=new Map();
     for(const w of h.weight??[]){const d=String(w.date).slice(0,10);if(w.value>20)byDay.set(d,{...(byDay.get(d)??{}),kg:Math.round(w.value*100)/100});}
     for(const f of h.bodyFat??[]){const d=String(f.date).slice(0,10);let v=f.value;if(v>0&&v<1)v*=100;if(v>0&&v<75)byDay.set(d,{...(byDay.get(d)??{}),fat:Math.round(v*100)/100});}
-    const keep=data.measurements.filter(m=>m.source!=='Apple Health');
-    const fresh=[...byDay].filter(([,m])=>m.kg).map(([d,m])=>({date:Date.parse(d+'T12:00:00Z'),kg:m.kg,fat:m.fat??0,source:'Apple Health'}));
+    const keep=data.measurements.filter(m=>m.source!=='Apple Health'&&m.source!=='Withings');
+    const fresh=[...byDay].filter(([,m])=>m.kg).map(([d,m])=>({date:Date.parse(d+'T12:00:00Z'),kg:m.kg,fat:m.fat??0,source:h.withingsAt?'Withings':'Apple Health'}));
     data.measurements=[...keep,...fresh].sort((a,b)=>new Date(b.date)-new Date(a.date));
     const days=new Map();
     for(const s of h.steps??[]){const d=String(s.date).slice(0,10);days.set(d,{...(days.get(d)??{date:d}),steps:Math.round(s.value)});}
@@ -128,12 +128,12 @@
     if(tab!=='progress'||document.querySelector('.health-sync'))return;
     const days=(data.healthDays??[]).slice(0,7);
     const card=document.createElement('section');card.className='card health-sync';
-    const last=(data.measurements??[]).find(m=>m.source==='Apple Health');
-    card.innerHTML=`<div class="eyebrow">Apple Health</div><h2>Zadnjih 7 dana</h2>${!conf()?'<p class="muted">Spoji Google Drive (gumb Drive gore desno) da se mjerenja, koraci i puls povlače sami.</p>':
-      !days.length&&!last?'<p class="muted">Još nema podataka. Pokreni Prečac „GYMFIT sync“ na iPhoneu.</p>':''}`+
+    const last=(data.measurements??[]).find(m=>m.source==='Apple Health'||m.source==='Withings');
+    card.innerHTML=`<div class="eyebrow">Withings</div><h2>Zadnjih 7 dana</h2>${!conf()?'<p class="muted">Spoji Google Drive (gumb Drive gore desno) da se mjerenja, koraci i puls povlače sami.</p>':
+      !days.length&&!last?'<p class="muted">Još nema podataka s Withingsa. Sync ide svakih 6 sati.</p>':''}`+
       (last?`<p><strong>${formatNumber(last.kg)} kg</strong>${last.fat?' · '+formatNumber(last.fat)+' % masnoće':''} <small class="muted">· ${new Date(last.date).toLocaleDateString('hr-HR')}</small></p>`:'')+
       days.map(d=>`<div class="line"><strong>${new Date(d.date+'T12:00:00').toLocaleDateString('hr-HR',{weekday:'short',day:'numeric',month:'numeric'})}</strong> · ${d.steps!=null?d.steps.toLocaleString('hr-HR')+' koraka':'—'}${d.rhr?' · puls u mirovanju '+d.rhr:''}${d.kcal?' · '+d.kcal+' kcal':''}</div>`).join('')+
-      (data.healthSyncedAt?`<small class="muted">Prečac zadnji put ${new Date(data.healthSyncedAt).toLocaleString('hr-HR',{dateStyle:'short',timeStyle:'short'})}</small>`:'');
+      (data.healthSyncedAt?`<small class="muted">Zadnji sync ${new Date(data.healthSyncedAt).toLocaleString('hr-HR',{dateStyle:'short',timeStyle:'short'})}</small>`:'');
     view.append(card);
   }
 

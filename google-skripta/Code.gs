@@ -204,7 +204,9 @@ function withingsCall_(path, payload) {
 
 // 3) Svakih 6 h: zadnjih 30 dana mjerenja s vage + korake/kalorije → gymfit-health.json
 function withingsSync() {
-  const days = 30, now = Math.floor(Date.now() / 1000), start = now - days * 86400;
+  // Prvi put povuci 400 dana povijesti (graf trenda u appu), poslije samo zadnjih 30.
+  const props = PropertiesService.getScriptProperties();
+  const days = props.getProperty('WITHINGS_BACKFILLED') ? 30 : 400, now = Math.floor(Date.now() / 1000), start = now - days * 86400;
   const fresh = { weight: [], bodyFat: [], restingHR: [], steps: [], activeEnergy: [] };
   const typeKey = { 1: 'weight', 6: 'bodyFat', 11: 'restingHR' };
   let offset = 0, more = 1;
@@ -233,6 +235,7 @@ function withingsSync() {
     const data = Object.assign(mergeHealth_(read_(PARTS.health)?.data, fresh), { updatedAt: new Date().toISOString(), withingsAt: new Date().toISOString() });
     write_(PARTS.health, data);
   } finally { lock.releaseLock(); }
+  props.setProperty('WITHINGS_BACKFILLED', '1');
   const n = fresh.weight.length + fresh.steps.length;
   Logger.log('Withings: težina ' + fresh.weight.length + ', masnoća ' + fresh.bodyFat.length + ', dani koraka ' + fresh.steps.length);
   return n;
