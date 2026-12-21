@@ -141,7 +141,7 @@ function normalize_(v) {
 // Callback URL u Withings developer appu = ovaj web app /exec URL.
 const WITHINGS_API = 'https://wbsapi.withings.net';
 
-function withingsCallbackUrl_() { return ScriptApp.getService().getUrl(); }
+function withingsCallbackUrl_() { return 'https://script.google.com/macros/s/AKfycbyGCqAGwtubJkNuLmKX-MvXik1zXu92vm7pit3UNxmrX4G-YhwgGedGndu951Un00OPnQ/exec'; }
 
 // 1) Pokreni u editoru: u logu dobiješ link, otvori ga i odobri pristup.
 function withingsAuthLink() {
