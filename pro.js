@@ -347,7 +347,7 @@
   })();
 
   // Oznaka verzije na dnu Dnevnika, da se vidi je li stigla zadnja objava.
-  const APP_VERSION='21.12. · v12';
+  const APP_VERSION='21.12. · v13';
   function versionTag(){
     if(tab!=='history'||view.querySelector('.pro-version'))return;
     const p=document.createElement('p');p.className='pro-version';p.textContent='GYMFIT verzija '+APP_VERSION;view.appendChild(p);
