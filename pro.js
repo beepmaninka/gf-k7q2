@@ -316,10 +316,17 @@
   }
   function enhance(){
     const inSession=data.active&&!data.active.ended&&!sessionMinimized&&tab==='plan';
-    sessionEnhance();todayCard();bodyCard();activityCard();energyCard();hideOldHealth();consistencyCard();celebrate();
+    sessionEnhance();todayCard();bodyCard();activityCard();energyCard();hideOldHealth();consistencyCard();celebrate();versionTag();
     const key=tab+'|'+(inSession?'s':'');
     if(key!==lastTab&&!inSession)animateIn(view);else countUp(view);
     lastTab=key;lastActive=inSession;
+  }
+
+  // Oznaka verzije na dnu Dnevnika, da se vidi je li stigla zadnja objava.
+  const APP_VERSION='21.12. · v10';
+  function versionTag(){
+    if(tab!=='history'||view.querySelector('.pro-version'))return;
+    const p=document.createElement('p');p.className='pro-version';p.textContent='GYMFIT verzija '+APP_VERSION;view.appendChild(p);
   }
 
   // ---------- Dnevna potrošnja energije i aktivnosti ----------

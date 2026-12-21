@@ -191,3 +191,5 @@ dialog[open]{animation:proSheet .38s var(--ease-out)}
 .pro-act span{color:var(--muted);text-align:right}
 .pro-act[data-tone=good] b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);margin-right:7px;vertical-align:1px}
 .pro-act[data-tone=mid] b::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mid);margin-right:7px;vertical-align:1px}
+
+.pro-version{margin:28px 0 8px;text-align:center;font-size:11px;letter-spacing:.06em;color:#6b7085;text-transform:uppercase}
