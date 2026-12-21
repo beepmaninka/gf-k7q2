@@ -1,0 +1,4 @@
+models/ecorche-gymfit.glb is derived from Écorché (https://github.com/Charleeh/ecorche), CC BY-SA 4.0,
+based on BodyParts3D (c) The Database Center for Life Science, CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0.
+Changes: meshes simplified and merged into GYMFIT muscle groups. This derived model is shared under CC BY-SA 4.0:
+https://creativecommons.org/licenses/by-sa/4.0/

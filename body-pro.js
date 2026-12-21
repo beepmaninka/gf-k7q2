@@ -98,7 +98,7 @@
       </div>
       <div class="bp-legend">${['bad','mid','good','idle'].map(k=>`<span data-state="${k}"><i></i>${STATE_LABEL[k]}<b>${counts[k]}</b></span>`).join('')}</div>
       <div class="bp-rec-list">${rows.map((x,i)=>`<button type="button" class="bp-rec-row" data-state="${x.state}" data-muscle="${esc(x.m)}" style="--r:${(x.state==='idle'?0:x.r*100).toFixed(0)}%;--i:${i}"><b>${esc(x.m)}</b><span class="bp-rec-bar"><i></i></span><em><strong>${x.state==='idle'?'—':Math.round(x.r*100)+' %'}</strong>${label(x)}</em></button>`).join('')}</div>
-      <small class="pro-foot">Oporavak iz broja radnih serija po mišiću u zadnjih 5 dana (pun oporavak 48–72 h). Sivo: mišić nije treniran 10+ dana.</small>
+      <small class="pro-foot">Oporavak iz broja radnih serija po mišiću u zadnjih 5 dana (pun oporavak 48–72 h). Sivo: mišić nije treniran 10+ dana. Plavo: mišići koje GYMFIT ne prati.<br>3D model: Écorché (github.com/Charleeh/ecorche), CC BY-SA 4.0, prema BodyParts3D (DBCLS, CC BY 4.0) i Z-Anatomy (CC BY-SA 4.0).</small>
     </section>`);
     const stage=panel.querySelector('.bp-stage');
     const tip=panel.querySelector('.m3d-tip');

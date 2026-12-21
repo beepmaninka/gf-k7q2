@@ -92,7 +92,7 @@
 .bp-rec-row[data-state=good] em{color:var(--good)}
 
 /* Oporavak: 4 stanja + 3D */
-.bp-recovery{--st-bad:#ff4d66;--st-mid:#ffb547;--st-good:#3ddc97;--st-idle:#5d6276}
+.bp-recovery{--st-bad:#ff3548;--st-mid:#ffc93c;--st-good:#35ef91;--st-idle:#9aaecb}
 .bp-muscle path{fill:var(--st-idle)}
 .bp-muscle[data-state=bad] path{fill:var(--st-bad);filter:drop-shadow(0 0 5px #ff4d6688)}
 .bp-muscle[data-state=mid] path{fill:var(--st-mid)}
