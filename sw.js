@@ -1,6 +1,6 @@
 'use strict';
 // Offline: jezgra appa se sprema odmah, fotke vježbi kad se prvi put prikažu.
-const V='gymfit-sa-5';
+const V='gymfit-sa-6';
 const CORE=["./", "app.js", "brand.css", "catalog-additions.js", "catalog-import.js", "coach.js", "exercise-catalog.js", "exercise-guides.js", "exercise-media.js", "extras.js", "gymfit-gf-180.png", "gymfit-gf-192.png", "gymfit-gf-512.png", "gymfit-intro.webp", "index.html", "manifest.webmanifest", "nutrition.js", "polish.js", "pro.css", "pro.js", "recap.js", "refresh.css", "rest-beeps.mp3", "rest-countdown.mp3", "routine-catalog.js", "session-duration.js", "set-prescription.js", "sport.css", "standalone.js", "style.css", "sync.js", "theme.css", "training-flow.js", "week.js", "workout-library.js", "workout-ui.css", "workout-ui.js", "workout-visuals.js", "workout-weights.webp"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});

@@ -395,6 +395,10 @@
   const release=()=>document.querySelectorAll('.pro-press').forEach(b=>b.classList.remove('pro-press'));
   ['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,release,{passive:true}));
 
+  // Pokušaj zaključati portret gdje preglednik to dopušta (Android/Chrome); iOS to odbija, tamo radi prekrivač u pro.css.
+  const lockPortrait=()=>screen.orientation?.lock?.('portrait').catch(()=>{});
+  lockPortrait();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')lockPortrait();});
+
   const base=render;
   render=function(...a){const r=base.apply(this,a);try{enhance();}catch(e){console.warn('pro',e);}return r;};
   window.gymfitPro={readiness,confetti};
