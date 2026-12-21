@@ -322,8 +322,32 @@
     lastTab=key;lastActive=inSession;
   }
 
+  // Jednokratni upis treninga koji nije stigao u app (20.12., Upper B iz stare ChatGPT verzije).
+  (function backfill(){
+    const KEY='backfill-2026-12-20-upperB';
+    data.backfills=data.backfills||[];
+    if(data.backfills.includes(KEY)||!data.history?.length)return;
+    const day='2026-12-20';
+    const exists=(data.history||[]).some(h=>dateKey(new Date(h.date))===day&&/Upper B/.test(h.title||''));
+    if(!exists){
+      const mk=(id,round,weight,reps,extra)=>({id,round,reps,weight,effort:'Umjereno',tempo:null,rir:null,coachTip:null,planned:null,kind:'standard',...extra});
+      const sets=[
+        ...[1,2,3,4].map(r=>mk(5,r,12,10)),
+        ...[1,2,3].map(r=>mk(30,r,12,12)),
+        mk(1,1,12,14),mk(1,2,14,11),mk(1,3,14,11),
+        mk(12,1,10,14),mk(12,2,10,14),mk(12,3,10,14,{kind:'drop-set',drop:{weight:5,reps:6}}),
+        mk(14,1,10,10),mk(14,2,8,12),
+        mk(0,1,10,12),mk(0,2,8,12)];
+      data.history.push({title:'Upper B – Ramena, leđa, prsa i ruke',date:'2026-12-20T17:00:00.000Z',seconds:4692,restSeconds:1500,setupSeconds:0,timingVersion:1,
+        plannedCount:17,plannedMinutes:49,splitId:null,note:'Upisano naknadno (zabilježeno u staroj verziji). Čekić pregib 3. serija: drop 10 kg × 14 + 5 kg × 6.',sets,imported:KEY});
+      data.history.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+    }
+    data.backfills.push(KEY);
+    try{save();}catch(e){}
+  })();
+
   // Oznaka verzije na dnu Dnevnika, da se vidi je li stigla zadnja objava.
-  const APP_VERSION='21.12. · v10';
+  const APP_VERSION='21.12. · v11';
   function versionTag(){
     if(tab!=='history'||view.querySelector('.pro-version'))return;
     const p=document.createElement('p');p.className='pro-version';p.textContent='GYMFIT verzija '+APP_VERSION;view.appendChild(p);
