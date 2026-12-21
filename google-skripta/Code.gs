@@ -114,7 +114,7 @@ function doPost(e) {
 function mergeHealth_(old, fresh) {
   old = old || {};
   const merged = {};
-  for (const key of ['weight', 'bodyFat', 'steps', 'restingHR', 'hrv', 'sleep', 'workouts', 'activeEnergy']) {
+  for (const key of ['weight', 'bodyFat', 'steps', 'restingHR', 'hrv', 'sleep', 'workouts', 'activeEnergy', 'totalEnergy', 'distance']) {
     const map = new Map();
     for (const row of [].concat(old[key] || [], normalize_(fresh[key]))) {
       if (!row || !row.date) continue;
@@ -207,7 +207,7 @@ function withingsSync() {
   // Prvi put povuci 400 dana povijesti (graf trenda u appu), poslije samo zadnjih 30.
   const props = PropertiesService.getScriptProperties();
   const days = props.getProperty('WITHINGS_BACKFILLED') ? 30 : 400, now = Math.floor(Date.now() / 1000), start = now - days * 86400;
-  const fresh = { weight: [], bodyFat: [], restingHR: [], steps: [], activeEnergy: [] };
+  const fresh = { weight: [], bodyFat: [], restingHR: [], steps: [], activeEnergy: [], totalEnergy: [], distance: [], workouts: [] };
   const typeKey = { 1: 'weight', 6: 'bodyFat', 11: 'restingHR' };
   let offset = 0, more = 1;
   while (more) {
@@ -221,14 +221,28 @@ function withingsSync() {
   const ymd = d => Utilities.formatDate(d, 'Europe/Zagreb', 'yyyy-MM-dd');
   offset = 0; more = 1;
   while (more) {
-    const body = withingsCall_('/v2/measure', Object.assign({ action: 'getactivity', startdateymd: ymd(new Date(start * 1000)), enddateymd: ymd(new Date()), data_fields: 'steps,calories' }, offset ? { offset: offset } : {}));
+    const body = withingsCall_('/v2/measure', Object.assign({ action: 'getactivity', startdateymd: ymd(new Date(start * 1000)), enddateymd: ymd(new Date()), data_fields: 'steps,calories,totalcalories,distance' }, offset ? { offset: offset } : {}));
     for (const a of body.activities || []) {
       const date = a.date + 'T12:00:00+01:00';
       if (a.steps != null) fresh.steps.push({ date: date, value: a.steps, source: 'Withings' });
       if (a.calories != null) fresh.activeEnergy.push({ date: date, value: Math.round(a.calories), source: 'Withings' });
+      if (a.totalcalories != null) fresh.totalEnergy.push({ date: date, value: Math.round(a.totalcalories), source: 'Withings' });
+      if (a.distance != null) fresh.distance.push({ date: date, value: Math.round(a.distance), source: 'Withings' });
     }
     more = body.more ? 1 : 0; offset = body.offset || 0;
   }
+  // Treninzi koje Withings vidi (sat, aplikacija ili uvoz iz Apple Healtha).
+  const wType = { 1: 'Hodanje', 2: 'Trčanje', 3: 'Planinarenje', 6: 'Bicikl', 7: 'Plivanje', 16: 'Trening', 17: 'Joga', 26: 'Plivanje', 28: 'Fitness', 36: 'Ples', 187: 'Trening snage', 188: 'Pilates', 191: 'Kardio', 192: 'Ostalo', 193: 'Unutarnja vožnja', 272: 'Multisport' };
+  try {
+    offset = 0; more = 1;
+    while (more) {
+      const body = withingsCall_('/v2/measure', Object.assign({ action: 'getworkouts', startdateymd: ymd(new Date(start * 1000)), enddateymd: ymd(new Date()), data_fields: 'calories,distance,steps,hr_average' }, offset ? { offset: offset } : {}));
+      for (const w of body.series || []) {
+        fresh.workouts.push({ date: new Date(w.startdate * 1000).toISOString(), type: wType[w.category] || 'Aktivnost', minutes: Math.round((w.enddate - w.startdate) / 60), kcal: w.data && w.data.calories != null ? Math.round(w.data.calories) : null, km: w.data && w.data.distance ? Math.round(w.data.distance / 10) / 100 : null, hr: w.data && w.data.hr_average || null, source: 'Withings' });
+      }
+      more = body.more ? 1 : 0; offset = body.offset || 0;
+    }
+  } catch (err) { Logger.log('Withings treninzi: ' + err); }
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {

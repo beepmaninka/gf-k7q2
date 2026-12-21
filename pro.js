@@ -89,7 +89,7 @@
     const y=dateKey(now-DAY),yd=(data.healthDays??[]).find(d=>d.date===y);
     if(yd?.steps!=null){
       if(yd.steps>16000){score-=5;factors.push(['Koraci jučer',fmt0(yd.steps)+', puno hodanja','mid']);}
-      else factors.push(['Koraci jučer',fmt0(yd.steps),yd.steps>=7000?'good':'mid']);
+      else factors.push(['Koraci jučer',fmt0(yd.steps)+' / '+fmt0(STEP_GOAL()),yd.steps>=STEP_GOAL()?'good':yd.steps>=STEP_GOAL()*.7?'mid':'bad']);
     }
 
     // tjedni cilj: koliko treninga još treba i koliko dana je ostalo
@@ -220,12 +220,13 @@
     const avg=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null;};
     const last7=avg(list.slice(7).map(d=>d.steps));
     const prev28=avg(days.filter(d=>Date.parse(d.date)<Date.now()-7*DAY&&Date.parse(d.date)>=Date.now()-35*DAY).map(d=>d.steps));
-    const top=Math.max(10000,...list.map(d=>d.steps??0));
+    const goal=STEP_GOAL(),top=Math.max(goal*1.25,...list.map(d=>d.steps??0));
+    const hit=list.slice(7).filter(d=>d.steps>=goal).length;
     const trained=new Set(real().map(s=>dateKey(s.date)));
     const card=node(`<section class="card pro-activity">
       <div class="row"><div><div class="eyebrow">Aktivnost · Withings</div><h2>${last7!=null?fmt0(last7):'—'} <small class="muted">koraka/dan</small></h2></div>${prev28?`<span class="pro-chip ${last7>=prev28?'good':'bad'}">${signed((last7-prev28)/prev28*100,fmt0)} % vs mjesec</span>`:''}</div>
-      <div class="pro-bars">${list.map((d,i)=>`<div class="pro-bar${d.k===dateKey()?' is-today':''}${trained.has(d.k)?' is-trained':''}" title="${d.k}: ${d.steps!=null?fmt0(d.steps):'—'}"><i style="--h:${d.steps!=null?Math.max(3,d.steps/top*100):0}%;--d:${i*25}ms"></i><small>${new Date(d.k+'T12:00:00').toLocaleDateString('hr-HR',{weekday:'narrow'})}</small></div>`).join('')}</div>
-      <small class="pro-foot"><span class="pro-dot"></span> dan s treningom snage</small>
+      <div class="pro-bars" style="--goal:${(goal/top*100).toFixed(1)}"><span class="pro-bars-goal">cilj ${fmt0(goal)}</span>${list.map((d,i)=>`<div class="pro-bar${d.k===dateKey()?' is-today':''}${trained.has(d.k)?' is-trained':''}" title="${d.k}: ${d.steps!=null?fmt0(d.steps):'—'}"><i style="--h:${d.steps!=null?Math.max(3,d.steps/top*100):0}%;--d:${i*25}ms"></i><small>${new Date(d.k+'T12:00:00').toLocaleDateString('hr-HR',{weekday:'narrow'})}</small></div>`).join('')}</div>
+      <small class="pro-foot"><span class="pro-dot"></span> dan s treningom snage · cilj dostignut ${hit} od zadnjih 7 dana</small>
     </section>`);
     (view.querySelector('.pro-body')??view.querySelector('.hero')).after(card);
   }
@@ -315,10 +316,76 @@
   }
   function enhance(){
     const inSession=data.active&&!data.active.ended&&!sessionMinimized&&tab==='plan';
-    sessionEnhance();todayCard();bodyCard();activityCard();hideOldHealth();consistencyCard();celebrate();
+    sessionEnhance();todayCard();bodyCard();activityCard();energyCard();hideOldHealth();consistencyCard();celebrate();
     const key=tab+'|'+(inSession?'s':'');
     if(key!==lastTab&&!inSession)animateIn(view);else countUp(view);
     lastTab=key;lastActive=inSession;
+  }
+
+  // ---------- Dnevna potrošnja energije i aktivnosti ----------
+  const STEP_GOAL=()=>Number(data.personalTargets?.steps)||8500;
+  function bmrNow(){
+    const kg=smooth(dailySeries('kg')).at(-1)?.s,fat=smooth(dailySeries('fat')).at(-1)?.s;
+    if(!kg)return null;
+    return 370+21.6*(fat?kg*(1-fat/100):kg*.78); // Katch-McArdle
+  }
+  function dayEnergy(d){
+    const h=(data.healthDays??[]).find(x=>x.date===d)??{};
+    const bmr=bmrNow();
+    const active=h.kcal??null;
+    const total=h.total??(bmr&&active!=null?bmr+active:null);
+    return {d,h,active,total,base:total!=null&&active!=null?total-active:bmr};
+  }
+  function dayActivities(d){
+    const out=[],h=(data.healthDays??[]).find(x=>x.date===d);
+    if(h?.steps!=null)out.push(['Koraci',fmt0(h.steps)+(h.m?' · '+fmt1(h.m/1000)+' km':''),h.steps>=STEP_GOAL()?'good':'mid']);
+    for(const s of real().filter(s=>dateKey(s.date)===d)){
+      const e=typeof energyEstimate==='function'?energyEstimate(s.seconds,'strength'):null;
+      out.push([s.title||'Trening snage',[s.seconds?Math.round(s.seconds/60)+' min':null,s.sets.length+' serija',e?'≈ '+e.kcal+' kcal':null].filter(Boolean).join(' · '),'good']);
+    }
+    for(const c of (data.cardioHistory??[]).filter(c=>dateKey(c.date)===d))out.push([typeof cardioNames!=='undefined'?cardioNames[c.type]??'Kardio':'Kardio',Math.round(c.seconds/60)+' min'+(c.distance?' · '+fmt1(c.distance/1000)+' km':''),'good']);
+    for(const w of (data.healthWorkouts??[]).filter(w=>String(w.date).slice(0,10)===d))out.push([w.type,[w.minutes?w.minutes+' min':null,w.km?fmt1(w.km)+' km':null,w.kcal?w.kcal+' kcal':null,w.hr?'puls '+w.hr:null].filter(Boolean).join(' · '),'mid']);
+    return out;
+  }
+  let energyDay=null;
+  function energyCard(){
+    if(tab!=='progress'||view.querySelector('.pro-energy'))return;
+    if(!(data.healthDays??[]).length||!bmrNow())return;
+    const days=Array.from({length:7},(_,i)=>dayEnergy(dateKey(Date.now()-(6-i)*DAY)));
+    const sel=days.find(x=>x.d===energyDay)??days.findLast(x=>x.total!=null)??days.at(-1);
+    const full=days.filter(x=>x.total!=null&&x.d!==dateKey());
+    const avg=full.length?full.reduce((a,x)=>a+x.total,0)/full.length:null;
+    const top=Math.max(...days.map(x=>x.total??0),2600);
+    const acts=dayActivities(sel.d);
+    const isToday=sel.d===dateKey();
+    const label=new Date(sel.d+'T12:00:00').toLocaleDateString('hr-HR',{weekday:'long',day:'numeric',month:'numeric'});
+    // trend vage → koliko bi otprilike trebao jesti
+    const kgS=smooth(dailySeries('kg')),slope=slopePerWeek(kgS.filter(p=>p.t>=Date.now()-21*DAY));
+    let eat='';
+    if(avg&&slope!=null){
+      const intake=avg+slope/7*7700; // procijenjeni unos iz potrošnje i promjene težine
+      eat=`<p class="pro-eta ${slope<=-.15?'good':'bad'}">Vaga zadnja 3 tjedna ${slope.toLocaleString('hr-HR',{maximumFractionDigits:1,signDisplay:'always'})} kg/tj. To znači da jedeš otprilike <strong>${fmt0(Math.round(intake/50)*50)} kcal</strong> dnevno.${slope>-.15?` Prvi korak: oko <strong>${fmt0(Math.round((intake-500)/50)*50)} kcal</strong> (500 manje), pa za 2 tjedna pogledaj vagu.`:' Tempo je dobar, nastavi ovako.'}</p>`;
+    }
+    const card=node(`<section class="card pro-energy">
+      <div class="row"><div><div class="eyebrow">Potrošnja energije</div><h2>${avg?fmt0(avg):'—'} <small class="muted">kcal/dan · prosjek 7 d</small></h2></div></div>
+      <div class="pro-ebars">${days.map((x,i)=>{const b=x.base??0,a=x.active??0;return `<button type="button" class="pro-ebar${x.d===sel.d?' is-sel':''}" data-day="${x.d}" aria-label="${x.d}: ${x.total!=null?fmt0(x.total)+' kcal':'nema podataka'}">
+        <span class="pro-ebar-stack" style="--d:${i*40}ms"><i class="a" style="height:${a/top*100}%"></i><i class="b" style="height:${b/top*100}%"></i></span>
+        <small>${new Date(x.d+'T12:00:00').toLocaleDateString('hr-HR',{weekday:'narrow'})}</small></button>`;}).join('')}</div>
+      <div class="pro-legend"><span><i class="b"></i>Bazalno</span><span><i class="a"></i>Aktivno</span></div>
+      <div class="pro-eday"><div class="row"><strong>${label}</strong><span>${sel.total!=null?fmt0(sel.total)+' kcal':'—'}</span></div>
+        <small class="muted">${sel.base?'Bazalno '+fmt0(sel.base):''}${sel.active!=null?' · aktivno '+fmt0(sel.active):''}${isToday?' · dan još traje, sync svakih 6 h':''}</small>
+        ${acts.length?acts.map(([k,v,t])=>`<div class="pro-act" data-tone="${t}"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join(''):'<p class="muted">Nema zabilježenih aktivnosti.</p>'}
+      </div>
+      ${eat}
+      <small class="pro-foot">${days.some(x=>x.h.total)?'Ukupna potrošnja s Withingsa.':'Bazalno procijenjeno iz nemasne mase, aktivno s Withingsa.'} Procjena, ne laboratorijsko mjerenje.</small>
+    </section>`);
+    card.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{energyDay=b.dataset.day;swapCard(card,energyCard,'.pro-energy');});
+    (view.querySelector('.pro-activity')??view.querySelector('.pro-body')??view.querySelector('.hero')).after(card);
+  }
+  function swapCard(card,build,sel){
+    const y=window.scrollY,prev=card.previousElementSibling;card.remove();build();
+    const fresh=view.querySelector(sel);if(fresh&&prev&&fresh.previousElementSibling!==prev)prev.after(fresh);
+    window.scrollTo(0,y);countUp(view);
   }
 
   // ---------- Aktivni trening ----------
