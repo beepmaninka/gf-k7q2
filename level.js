@@ -28,7 +28,8 @@
     check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     sunrise:'<path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 4v4M5.6 9.6l1.8 1.8M18.4 9.6l-1.8 1.8M8 21h8"/>',
     timer:'<circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.5 1.5M10 3h4"/>',
-    chevron:'<path d="m9 6 6 6-6 6"/>'
+    chevron:'<path d="m9 6 6 6-6 6"/>',
+    chart:'<path d="M4 19h16"/><path d="m5 15 4.5-5 3.5 3 6-7"/><circle cx="19" cy="6" r="1.4"/>'
   };
   const icon=(n,cls='')=>`<svg class="gx-ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]??ICON.star}</svg>`;
 
@@ -37,7 +38,7 @@
   const weeklyGoal=()=>Number(data.personalTargets?.weekly)||4;
   const weekKey=t=>{const d=dateKey(new Date(t));const dow=(new Date(d+'T12:00:00Z').getUTCDay()+6)%7;return shiftDate(d,-dow);};
   const isTimed=id=>{try{return timedExercise(id);}catch{return false;}};
-  const volOf=s=>s.sets.reduce((a,x)=>a+(isTimed(x.id)?0:(Number(x.weight)||0)*(Number(x.reps)||0)),0);
+  const volOf=s=>{try{const v=strengthStats(s.sets).volume;if(Number.isFinite(v))return v;}catch{}return s.sets.reduce((a,x)=>a+(isTimed(x.id)?0:(Number(x.weight)||0)*(Number(x.reps)||0)),0);};
   const e1=x=>(Number(x.weight)||0)*(1+(Number(x.reps)||0)/30);
   const nameOf=id=>{try{return moves[id]?.[0]??'Vježba';}catch{return 'Vježba';}};
 
