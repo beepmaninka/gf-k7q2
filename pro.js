@@ -348,7 +348,7 @@
   })();
 
   // Oznaka verzije na dnu Dnevnika, da se vidi je li stigla zadnja objava.
-  const APP_VERSION='21.12. · v20';
+  const APP_VERSION='21.12. · v21';
   function versionTag(){
     if(tab!=='history'||view.querySelector('.pro-version'))return;
     const p=document.createElement('p');p.className='pro-version';p.textContent='GYMFIT verzija '+APP_VERSION;view.appendChild(p);
@@ -505,6 +505,6 @@
 
   const base=render;
   render=function(...a){const r=base.apply(this,a);try{enhance();}catch(e){console.warn('pro',e);}return r;};
-  window.gymfitPro={readiness,confetti,smooth,dailySeries,slopePerWeek,chartSvg,ring,countUp,node,esc,animateIn};
+  window.gymfitPro={todayPlanIds,readiness,confetti,smooth,dailySeries,slopePerWeek,chartSvg,ring,countUp,node,esc,animateIn};
   try{enhance();}catch(e){console.warn('pro',e);}
 })();

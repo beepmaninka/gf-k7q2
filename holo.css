@@ -1,0 +1,198 @@
+/* GYMFIT hologram tema: tamnoplava dubina, cijan rubno svjetlo, neonski sjaj. Učitava se zadnja. */
+:root{
+  --bg:#0c0e14;--panel:#141823;--surface-raised:#20263a;--line:#2a3146;--line-soft:#9dbcf526;
+  --text:#f5f7fb;--muted:#9da6ba;
+  --accent:#ff2d42;--accent-pressed:#d91c33;--accent-soft:#ff7d8c;--accent-surface:#2b0f1c;
+  --good:#26f082;--mid:#ffc428;--bad:#ff4a5c;--ok:#26f082;
+  --cy:#a3c0f7;
+  --hx-card:radial-gradient(120% 70% at 50% -12%,#7ea2f02b,transparent 62%),linear-gradient(180deg,#182033f2,#10141ff2);
+  --hx-edge:0 0 0 1px #9dbcf524 inset,0 1px 0 #dfe8ff59 inset,0 0 26px #6f96e61c,0 16px 34px #0009;
+}
+body{background:
+  radial-gradient(90% 300px at 50% -70px,#4a6ab84d,transparent 70%),
+  radial-gradient(60% 420px at 110% 34%,#4a5a8c24,transparent 70%),
+  radial-gradient(60% 420px at -10% 72%,#e5304a14,transparent 70%),var(--bg)!important;background-attachment:scroll}
+body::before{opacity:calc(.12 + var(--top-glow-strength,0) * .6)!important}
+
+/* Tekst: naslovi zrače, oznake su cijan */
+.eyebrow,.gx-title small,.gx-sec-head small,.coach-panel .coach-session small{color:var(--cy)!important;text-shadow:0 0 12px #8ea6de88}
+h1,.gx-title strong,.gx-sec-head strong,.coach-head h2{text-shadow:0 0 26px #9dbcf559}
+
+/* Površine */
+.card,.gf-week,.gx-level,.gx-targets,.pro-today,.pro-body,.pro-activity,.pro-streak,.bp-card,.bp-lift,.dy-cal,.dy-row,.dy-tool,.recap-hero{background:var(--hx-card);border:0;box-shadow:var(--hx-edge)}
+.pro-factor,.gf-day,.gx-streak,.gx-chip,.gx-badge,.coach-panel #coachInbox button.coach-session,.coach-feedback{background:#9dbcf50d;border:1px solid #9dbcf51f}
+.quiet,.choice,.show-plan .custom-plan-button,.show-plan .plan-switch,.show-plan .plan-equipment,.plan-controls .duration-picker summary,#sound,#openProfile,.exercise-menu{background:linear-gradient(180deg,#272e42c4,#191e2cc4)!important;border:1px solid #9dbcf538!important;color:#eef2fb!important;box-shadow:0 1px 0 #dfe8ff2e inset}
+.quiet span,.plan-equipment span{color:var(--cy)}
+
+/* Glavni gumb: neonska crvena */
+.primary,button.primary,.show-plan .training-action .primary{background:linear-gradient(180deg,#f8475a,#e92640 55%,#cf1a33)!important;border:0!important;color:#fff!important;
+  box-shadow:0 1px 0 #ffd3d880 inset,0 0 0 1px #ff6a7a40,0 8px 22px #e5304a38!important;text-shadow:none}
+
+/* Staklo: donja navigacija i gumbi iznad slike. Zamućenje + zasićenje pozadine, svjetlosni brid kao na Appleovom staklu. */
+.dock-material,.show-plan .plan-switch,.landing .plan-controls :is(button,summary),.show-session header{
+  -webkit-backdrop-filter:blur(var(--gl-blur,16px)) saturate(190%) brightness(1.12);backdrop-filter:blur(var(--gl-blur,16px)) saturate(190%) brightness(1.12)}
+.dock-material{--gl-blur:14px;border:0!important;background:linear-gradient(180deg,#ffffff1f,#ffffff08 45%,#ffffff12),#151b2b80!important;
+  box-shadow:0 1.5px 1px -.5px #ffffffa6 inset,0 -1px 1px -.5px #ffffff4d inset,1px 0 1px -.5px #ffffff40 inset,-1px 0 1px -.5px #ffffff40 inset,0 10px 22px -10px #c9dcff26 inset,0 0 0 .5px #ffffff26,0 14px 34px #0009!important}
+.app-dock::before,.app-dock::after{border:0!important;background:linear-gradient(180deg,#ffffff38,#ffffff14)!important;box-shadow:0 1px 1px -.5px #ffffffb3 inset,0 -1px 1px -.5px #ffffff40 inset,0 2px 10px #0004!important}
+.app-dock button{color:#e9effb}
+.app-dock button[aria-current=page]{color:#ff6476!important}
+.show-plan .plan-switch,.landing .plan-controls :is(button,summary),.landing .plan-controls .plan-equipment{--gl-blur:9px;border:0!important;background:linear-gradient(180deg,#ffffff26,#ffffff0d),#1a22366b!important;
+  box-shadow:0 1px 1px -.5px #ffffff99 inset,0 -1px 1px -.5px #ffffff33 inset,0 0 0 .5px #ffffff1f,0 4px 14px #0005!important}
+@media (prefers-reduced-transparency:reduce){.dock-material{background:#1c2233!important}.show-plan .plan-switch,.landing .plan-controls :is(button,summary){background:#1c2233!important}}
+
+/* Kartica dana s tijelom */
+.show-plan .workout-heading.landing{background:linear-gradient(180deg,#151a27,#0c0e14);border:0;box-shadow:var(--hx-edge),0 0 44px #6f96e62e;min-height:372px;display:flex;flex-direction:column}
+.show-plan .workout-heading.landing.has-holo::before{background:none}
+.show-plan .workout-heading.landing::after{width:3px;background:linear-gradient(180deg,transparent,#ff2d42 20%,#ff2d42 80%,transparent);box-shadow:0 0 10px #ff2d4280}
+.landing .plan-title>div{max-width:58%}
+.landing .plan-title p{color:#c3cbdc!important}
+.landing .plan-controls{margin-top:auto}
+.hx-fig{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .8s}
+.hx-fig.is-on{opacity:1}
+.hx-fig .mm{display:block;position:absolute;top:0;width:var(--w);height:var(--w);right:var(--r);-webkit-mask-image:linear-gradient(90deg,transparent var(--a),#000 var(--b),#000 var(--c),transparent var(--d));mask-image:linear-gradient(90deg,transparent var(--a),#000 var(--b),#000 var(--c),transparent var(--d))}
+.hx-fig .mm::after{display:none}
+.hx-fig .mm-scene{width:100%;max-width:none;transform:none!important;-webkit-mask-image:none;mask-image:none}
+.hx-fig[data-side=front] .mm{--w:640px;--r:-345px;--a:2%;--b:12%;--c:45%;--d:52%}
+.hx-fig[data-side=back] .mm{--w:640px;--r:-65px;--a:47%;--b:55%;--c:88%;--d:98%}
+.hx-fig[data-part=up] .mm{top:-22px}
+.hx-fig[data-part=low] .mm{top:-215px}
+.hx-fig::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0c0e14d9 8%,#0c0e1480 42%,transparent 66%),linear-gradient(0deg,#0c0e14f2 4%,#0c0e1480 24%,transparent 42%)}
+.hx-chips{list-style:none;margin:12px 0 0;padding:0;display:grid;justify-items:start;gap:6px}
+.hx-chips li{--c:#b0bed6;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:#f1f4fb;text-shadow:0 1px 6px #000}
+.hx-chips li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.hx-chips [data-state=good]{--c:#26f082}.hx-chips [data-state=mid]{--c:#ffc428}.hx-chips [data-state=bad]{--c:#ff2d42}
+
+/* Tjedan */
+.gf-week-bar,.gx-xp{background:#9dbcf51a;box-shadow:0 0 0 1px #9dbcf514 inset}
+.gf-week-bar i,.gx-xp i{background:linear-gradient(90deg,#ff2039,#ff7d8c);box-shadow:0 0 8px #ff2d4259}
+.gf-day.is-planned{border-color:#9dbcf580;box-shadow:0 0 14px #8ea6de40 inset}
+.gf-day.is-done{background:linear-gradient(180deg,#ff4a5c,#c40f28);box-shadow:0 0 16px #ff2d4280}
+.gf-day.is-today{box-shadow:0 0 0 1.5px #ffffff inset,0 0 10px #9dbcf540}
+
+/* Prstenovi i značke */
+.pro-ring-track{stroke:#9dbcf51f}
+.pro-ring-fill{filter:drop-shadow(0 0 4px currentColor)}
+.pro-ring.tone-good .pro-ring-fill{color:#26f08259}.pro-ring.tone-mid .pro-ring-fill{color:#ffae0059}.pro-ring.tone-bad .pro-ring-fill{color:#ff2d4259}
+.gx-rings svg{filter:none}
+.gx-emblem{filter:drop-shadow(0 3px 9px #ff2d4259)}
+.gx-chip.done{color:#ffd35c;border-color:#ffc42866;background:#ffc4281a;box-shadow:none}
+.pro-coach-note{background:#ff2d421a;border-color:#ff2d4259;box-shadow:0 0 20px #ff2d421f}
+
+/* Vježbe */
+.show-plan .exercise-entry{border-color:#9dbcf51f}
+.exercise-row img{box-shadow:0 0 0 1px #9dbcf559,0 0 18px #6f96e64d}
+.pro-ring,.gx-rings svg{overflow:visible}
+.pro-today{overflow:hidden}
+.gx-rings .gx-ring{filter:none}
+
+/* Oporavak: tijelo bez okvira, stopljeno s pozadinom od ruba do ruba */
+.bp-ready{margin:4px 2px 0;position:relative;z-index:1}
+.bp-ready h2{margin:4px 0 6px;font:italic 800 44px/.95 var(--display);letter-spacing:-.01em;text-shadow:0 0 26px #9dbcf540}
+.bp-ready p{margin:0;font-size:14px;color:var(--muted)}
+.bp-stage.has-map{width:auto;margin:6px -16px 0}
+.bp-stage.has-map .mm{background:radial-gradient(60% 46% at 50% 46%,#4a6ab82e,transparent 100%);border-radius:0;height:auto;overflow:visible;padding-block:14px 0}
+.bp-stage.has-map .mm:is([data-view=front],[data-view=back]){padding-block:44px 22px}
+.bp-stage.has-map .mm[data-view=front] .mm-scene{transform:scale(1.12) translateX(22.4%)}.bp-stage.has-map .mm[data-view=back] .mm-scene{transform:scale(1.12) translateX(-21.6%)}
+.bp-recovery{overflow-x:clip}
+.bp-stage.has-map .mm-scene{max-width:none;-webkit-mask-image:none;mask-image:none}
+.mm::after{display:none}
+.bp-stage.has-map .mm{-webkit-mask-image:linear-gradient(90deg,#000,#000);mask-image:linear-gradient(90deg,#000,#000)}
+.bp-stage.has-map .mm:is([data-view=front],[data-view=back]){-webkit-mask-image:linear-gradient(90deg,transparent 22%,#000 27%,#000 73%,transparent 78%);mask-image:linear-gradient(90deg,transparent 22%,#000 27%,#000 73%,transparent 78%)}
+.m3d-tip{left:18px}
+.bp-stage.has-map .mm-views{margin-top:-14px;position:relative;z-index:2;background:linear-gradient(180deg,#ffffff1f,#ffffff0a),#1a22366b;border:0;box-shadow:0 1px 1px -.5px #ffffff99 inset,0 0 0 .5px #ffffff1f}
+.mm-views button[aria-pressed=true]{background:linear-gradient(180deg,#ffffff40,#ffffff1a);box-shadow:0 1px 1px -.5px #ffffffb3 inset}
+.bp-legend button{--c:#b0bed6;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:2px 7px;min-height:58px;padding:8px 2px;border-radius:14px;background:#a9c0f50d;border:1px solid #9dbcf51f;color:var(--text)}
+.bp-legend button span{all:unset;grid-column:1/-1;font-size:11px;color:var(--muted);text-align:center;white-space:nowrap}
+.bp-legend button i{width:10px;height:10px;box-shadow:none!important}
+.bp-legend button b{font-size:22px}
+.bp-legend button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.bp-legend button:disabled{opacity:.4}
+.bp-rec-row[hidden]{display:none}
+
+/* Sažetak treninga: tijelo s mišićima koje je trening pogodio */
+.recap-hero{padding:22px 18px 18px!important}
+.hx-recap{position:relative;margin:6px -18px -6px;opacity:0;transition:opacity .9s;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.hx-recap.is-on{opacity:1}
+.hx-recap .mm{display:block}.hx-recap .mm-scene{max-width:none;-webkit-mask-image:none;mask-image:none}
+.recap-hero .recap-metric{background:#a9c0f512;border:1px solid #9dbcf524}
+.recap-hero .recap-metric strong{color:#fff}
+
+/* Aktivni trening: mišić koji radi */
+.hx-live{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:12px;margin:6px 0 10px}
+.hx-live-fig{--z:4.6;--s:64px;position:relative;overflow:hidden;width:var(--s);height:var(--s);border-radius:18px;background:#0c0e14;box-shadow:var(--hx-edge)}
+.hx-live-fig .mm{display:block;position:absolute;width:calc(var(--s)*var(--z));left:calc(var(--s)*(.5 - var(--x,.25)*var(--z)));top:calc(var(--h,var(--s))*.5 - var(--s)*var(--y,.4)*var(--z));opacity:0;transition:opacity .5s,left .6s var(--ease-out),top .6s var(--ease-out)}
+.hx-live.is-on .hx-live-fig .mm{opacity:1}
+.hx-live-fig .mm-scene{max-width:none;transform:none!important;-webkit-mask-image:none;mask-image:none}
+.hx-live-text{display:grid;gap:5px;min-width:0}
+.hx-live-text strong{font:italic 800 22px/1 var(--display)}
+.hx-live-text small{font-size:12px;color:var(--muted)}
+.hx-live-bar{display:flex;gap:4px}
+.hx-live-bar i{flex:1;max-width:44px;height:6px;border-radius:3px;background:#a9c0f522;transform:skewX(-18deg)}
+.hx-live-bar i.on{background:linear-gradient(90deg,#ff2d42,#ff7d8c);box-shadow:0 0 8px #ff2d4266}
+.hx-live-bar i.new{animation:hxNew .7s .15s var(--spring) backwards}
+.hx-live.is-big{position:relative;display:block;margin:10px -16px 4px;height:250px}
+.hx-live.is-big .hx-live-fig{--s:100vw;--h:250px;--z:1.7;width:100%;height:250px;border-radius:0;background:none;box-shadow:none;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 70%,transparent)}
+.hx-live.is-big .hx-live-fig .mm{left:calc(var(--s)*(.68 - var(--x,.25)*var(--z)))}
+.hx-live.is-big .hx-live-text{position:absolute;left:18px;bottom:30px;width:40%}
+.hx-live.is-big .hx-live-text strong{font-size:34px;text-shadow:0 2px 14px #000}
+.hx-live-fig.flash .mm-color,.hx-live-fig.flash .mm-glow{animation:hxFlash 1.3s var(--ease-out)}
+@keyframes hxFlash{0%{filter:brightness(1)}22%{filter:brightness(2.1) blur(1px)}100%{filter:brightness(1)}}
+@keyframes hxNew{from{transform:skewX(-18deg) scaleX(0);opacity:0}}
+.session-rest.distance-view~.hx-live{display:none}
+@media (prefers-reduced-motion:reduce){.hx-live *,.hx-live-bar i{animation:none!important;transition:none!important}}
+
+/* Aktivni trening: redovi serija, savjet, odmor */
+.session-set-row{background:#a9c0f50f;border:1px solid #9dbcf51a}
+.session-set-row.is-current{background:linear-gradient(180deg,#ff2d4229,#ff2d4212);border-color:#ff5a6b66}
+.session-set-row.is-done{background:linear-gradient(180deg,#26f0821f,#26f0820f);border-color:#26f0823d}
+.session-set-row.is-done .session-set-number{background:var(--good);color:#04200f}
+.session-set-row:not(.is-current):not(.is-done) .session-set-number{background:#a9c0f526}
+#set .stepper .quiet{border-radius:12px}
+.coach-tip{background:linear-gradient(180deg,#ff2d421c,#ff2d420d);border-inline-start-color:#ff2d42}
+.session-rest{background:var(--hx-card)!important;border:0!important;box-shadow:var(--hx-edge)}
+.pro-rir{background:#a9c0f50d}
+.exercise-stage{box-shadow:0 0 0 1px #9dbcf533,0 16px 34px #0009}
+
+/* Rezultati: mjerač, grafovi */
+.bp-seg,.dy-seg,.pro-seg{background:#a9c0f512;border:1px solid #9dbcf51f}
+.pro-seg.small{background:none;border:0}
+.bp-seg{background:#141a29d9;-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%)}
+.bp-seg-thumb,.dy-thumb,.pro-seg:not(.small) button[aria-selected=true]{background:linear-gradient(180deg,#ffffff33,#ffffff14);box-shadow:0 1px 1px -.5px #ffffffa6 inset,0 -1px 1px -.5px #ffffff33 inset,0 4px 12px #0005}
+.bp-meter i{background:#a9c0f514}
+.bp-meter b{box-shadow:0 0 10px #ff2d4259}
+.bp-overall>strong,.pro-big strong,.bp-card-value strong,.bp-lift-top strong{text-shadow:0 0 24px #9dbcf533}
+.pro-line{filter:drop-shadow(0 0 4px #ff2d4280)}
+.pro-bar i{background:linear-gradient(#a9c0f55c,#a9c0f51f)}
+.pro-ebar-stack i.b,.pro-legend i.b{background:#a9c0f533}
+.pro-eta,.pro-eday{background:#a9c0f50f}
+.bp-pills button,.dy-filters button{background:#a9c0f50d;border-color:#9dbcf524}
+.bp-pills button[aria-pressed=true],.dy-filters button[aria-pressed=true]{background:linear-gradient(180deg,#ffffff40,#ffffff1f);color:#fff;border-color:#ffffff40}
+
+/* Ciljevi */
+.target-hero{background:none!important;border:0!important}
+.pro-heat i{background:#a9c0f512}
+.pro-heat i[data-l="3"]{box-shadow:0 0 7px #ff2d4280}
+.gx-badge.done .gx-badge-ic::before{box-shadow:0 3px 10px #ff2d4259,inset 0 1px 0 #ffffff66}
+.gx-prs li,.dy-stats div,.gx-recap{background:#a9c0f50f}
+
+/* Dnevnik */
+.dy-cell{background:#a9c0f50d;color:#8390ab}
+.dy-cell.l1{background:#ff2d4247}.dy-cell.l2{background:#ff2d4285}.dy-cell.l3{background:linear-gradient(160deg,#ff5a6b,#d4102a);box-shadow:0 0 12px #ff2d4259}
+.dy-nav,.dy-repeat{background:linear-gradient(180deg,#ffffff24,#ffffff0d);border:0;box-shadow:0 1px 1px -.5px #ffffff80 inset}
+.dy-tags i,.dy-wk-chip{background:#a9c0f514}
+.dy-wk-chip.hit{background:#26f08224;color:var(--good)}
+
+/* Prozori i obavijesti */
+dialog.exercise-sheet,dialog[open]{border-color:#9dbcf533}
+.gx-toast{background:linear-gradient(135deg,#1c2438e6,#10141fe6);box-shadow:0 18px 40px #000a,0 1px 1px -.5px #ffffff80 inset}
+
+/* Tjedni plan */
+.week-board,.week-board:not(.x){background:var(--hx-card);border:0;box-shadow:var(--hx-edge)}
+.week-board .week-day{background:#a9c0f50d;border-color:#9dbcf51f}
+.week-board .week-day[aria-pressed=true],.week-board .week-day.is-today{border-color:#ff5a6b80}
+.pro-bars-goal{padding:1px 5px;border-radius:6px;background:#10141fcc}
+
+.exercise-sheet,.exercise-sheet .sheet-top{background-color:#141b2b;background-image:radial-gradient(120% 60% at 50% -10%,#7ea2f026,transparent 65%)}
+.exercise-sheet{border:0;box-shadow:var(--hx-edge)}
+.finish-hero,.finish-summary,.show-finish .hero{background:var(--hx-card)!important;border:0!important;box-shadow:var(--hx-edge)}
+.finish-metrics .recap-metric{background:#a9c0f512;border-color:#9dbcf524}
