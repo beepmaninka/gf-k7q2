@@ -347,7 +347,7 @@
   })();
 
   // Oznaka verzije na dnu Dnevnika, da se vidi je li stigla zadnja objava.
-  const APP_VERSION='21.12. · v11';
+  const APP_VERSION='21.12. · v12';
   function versionTag(){
     if(tab!=='history'||view.querySelector('.pro-version'))return;
     const p=document.createElement('p');p.className='pro-version';p.textContent='GYMFIT verzija '+APP_VERSION;view.appendChild(p);
@@ -422,8 +422,12 @@
   // ---------- Aktivni trening ----------
   let lastGroup=null;const lastFill=new Map();
   function sessionProgress(){
-    const s=data.active,content=view.querySelector('.session-content');
-    if(!s||!content||content.querySelector('.pro-session-bar'))return;
+    const s=data.active,content=view.querySelector('.session-content'),head=document.querySelector('main>header');
+    if(!s||!content||!head)return;
+    const sig=s.started+'|'+s.index+'|'+s.queue.length;
+    const old=head.querySelector('.pro-session-bar');
+    if(old&&old.dataset.sig===sig)return;
+    old?.remove();
     const groups=[...new Set(s.queue.map(x=>x.group))];
     const cur=s.queue[s.index];
     const gi=cur?groups.indexOf(cur.group)+1:groups.length;
@@ -432,7 +436,8 @@
     const bar=node(`<div class="pro-session-bar" role="progressbar" aria-label="Napredak treninga" aria-valuemin="0" aria-valuemax="${s.queue.length}" aria-valuenow="${s.index}">
       <div class="pro-session-meta"><span>Vježba <b>${gi}</b>/${groups.length}</span><span><b>${done}</b>/${s.queue.length} serija</span></div>
       <div class="pro-session-track">${groups.map((g,i)=>`<i style="flex:${s.queue.filter(x=>x.group===g).length}" class="${cur?.group===g?'is-current':''}"><em style="width:${fills[i]}%"></em></i>`).join('')}</div></div>`);
-    content.prepend(bar);
+    bar.dataset.sig=sig;
+    head.appendChild(bar);
     bar.querySelectorAll('em').forEach((e,i)=>{
       const key=s.started+'|'+groups[i],from=lastFill.get(key);
       if(!reduce.matches&&from!=null&&from!==fills[i])e.animate([{width:from+'%'},{width:fills[i]+'%'}],{duration:600,easing:'cubic-bezier(.2,.8,.2,1)'});
