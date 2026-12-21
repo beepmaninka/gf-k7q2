@@ -90,15 +90,15 @@
         <div><strong data-countup="${fresh}">0</strong><small>spremnih mišićnih<br>skupina</small></div>
       </div>
       <div class="bp-stage" data-face="front">
-        <div class="m3d" aria-label="3D model tijela. Povuci za okretanje, dodirni mišić."></div>
+        <div class="mm" role="img" aria-label="Karta oporavka mišića sprijeda i straga. Dodirni mišić za detalje."></div>
         <div class="bp-flip">${figure(FRONT,info,'front')}${figure(BACK,info,'back')}</div>
         <button type="button" class="bp-turn" aria-label="Okreni figuru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 4 0 0 0 16 2.5"/><path d="M21 12a9 4 0 0 0-16-2.5"/><path d="m17 16 2-1.5-1-2.5"/><path d="m7 8-2 1.5 1 2.5"/></svg><span>Straga</span></button>
         <div class="m3d-tip" hidden></div>
-        <div class="m3d-hint">Povuci za okretanje · dodirni mišić</div>
+        <div class="mm-views" role="group" aria-label="Prikaz tijela"><button type="button" data-view="front" aria-pressed="false">Sprijeda</button><button type="button" data-view="both" aria-pressed="true">Oboje</button><button type="button" data-view="back" aria-pressed="false">Straga</button></div>
       </div>
       <div class="bp-legend">${['bad','mid','good','idle'].map(k=>`<span data-state="${k}"><i></i>${STATE_LABEL[k]}<b>${counts[k]}</b></span>`).join('')}</div>
       <div class="bp-rec-list">${rows.map((x,i)=>`<button type="button" class="bp-rec-row" data-state="${x.state}" data-muscle="${esc(x.m)}" style="--r:${(x.state==='idle'?0:x.r*100).toFixed(0)}%;--i:${i}"><b>${esc(x.m)}</b><span class="bp-rec-bar"><i></i></span><em><strong>${x.state==='idle'?'—':Math.round(x.r*100)+' %'}</strong>${label(x)}</em></button>`).join('')}</div>
-      <small class="pro-foot">Oporavak iz broja radnih serija po mišiću u zadnjih 5 dana (pun oporavak 48–72 h). Sivo: mišić nije treniran 10+ dana. Plavo: mišići koje GYMFIT ne prati.<br>3D model: Écorché (github.com/Charleeh/ecorche), CC BY-SA 4.0, prema BodyParts3D (DBCLS, CC BY 4.0) i Z-Anatomy (CC BY-SA 4.0).</small>
+      <small class="pro-foot">Oporavak iz broja radnih serija po mišiću u zadnjih 5 dana (pun oporavak 48–72 h). Sivo: mišić nije treniran 10+ dana.</small>
     </section>`);
     const stage=panel.querySelector('.bp-stage');
     const tip=panel.querySelector('.m3d-tip');
@@ -109,17 +109,14 @@
       const back=stage.dataset.face==='front';stage.dataset.face=back?'back':'front';
       panel.querySelector('.bp-turn span').textContent=back?'Sprijeda':'Straga';
     };
-    let view3d=null;
-    const start3d=()=>{
-      if(view3d||!window.gymfit3D||!panel.isConnected)return;
-      try{view3d=window.gymfit3D.mount(stage.querySelector('.m3d'),{states:info,onPick:m=>{showTip(m);pickRow(m);}});}catch(e){view3d=null;}
-      if(view3d)stage.classList.add('has-3d');
-    };
-    if(window.gymfit3D)requestAnimationFrame(start3d);
-    else{window.addEventListener('gymfit3d-ready',start3d,{once:true});import('./muscle3d.js').catch(()=>{});}
+    let map=null;
+    const markView=v=>panel.querySelectorAll('.mm-views button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
+    window.gymfitMap?.mount(stage.querySelector('.mm'),{states:info,onPick:m=>{showTip(m);pickRow(m);}})
+      .then(v=>{map=v;stage.classList.add('has-map');}).catch(()=>{}); // bez slike ostaje SVG figura
+    panel.querySelectorAll('.mm-views button').forEach(b=>b.onclick=()=>{map?.setView(b.dataset.view);markView(b.dataset.view);});
     panel.querySelectorAll('.bp-rec-row').forEach(b=>b.onclick=()=>{
       const m=b.dataset.muscle;
-      if(view3d){view3d.pick(m);showTip(m);}
+      if(map){markView(map.pick(m));showTip(m);}
       else{
         if(!FRONT[m]&&BACK[m]&&stage.dataset.face==='front')panel.querySelector('.bp-turn').click();
         if(!BACK[m]&&FRONT[m]&&stage.dataset.face==='back')panel.querySelector('.bp-turn').click();
