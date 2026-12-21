@@ -12,7 +12,11 @@
     const base=pixels(b),mask=pixels(m).data,n=base.width*base.height;
     const idx=new Uint8Array(n),wt=new Uint8Array(n);
     for(let i=0;i<n;i++){idx[i]=Math.round(mask[i*4]/16);wt[i]=mask[i*4+1];}
-    return {w:base.width,h:base.height,base:base.data,idx,wt};
+    // Težište svake skupine sprijeda (lijeva polovica slike) i straga (desna), za kadriranje na mišić
+    const sums=MUSCLES.map(()=>[[0,0,0],[0,0,0]]);
+    for(let y=0,i=0;y<base.height;y++)for(let x=0;x<base.width;x++,i++)if(idx[i]&&wt[i]>90){const q=sums[idx[i]-1][x<base.width/2?0:1];q[0]+=x;q[1]+=y;q[2]++;}
+    const centers=new Map(MUSCLES.map((m,k)=>{const [f,b]=sums[k],q=(BACK.includes(m)&&b[2]>f[2]*.6)||!f[2]?b:f;return [m,{x:q[0]/q[2]/base.width,y:q[1]/q[2]/base.height}];}));
+    return {w:base.width,h:base.height,base:base.data,idx,wt,centers};
   }).catch(e=>{ready=null;throw e;});
 
   // Sloj u boji za zadane skupine (proziran izvan mišića)
@@ -34,11 +38,17 @@
     el.classList.remove('has-pick');
     el.innerHTML=`<div class="mm-scene" style="aspect-ratio:${a.w}/${a.h}"><img src="body-map/body.webp" alt="" draggable="false"><canvas class="mm-glow"></canvas><canvas class="mm-color"></canvas><canvas class="mm-pulse"></canvas><canvas class="mm-pick"></canvas></div>`;
     const scene=el.firstElementChild,[glow,color,pulse,pickC]=scene.querySelectorAll('canvas');
-    const tint=m=>{if(only&&!states.has(m))return null;const s=states.get(m)?.state??'idle';return {rgb:COLORS[s],gain:GAIN[s],s};};
-    layer(color,a,tint);
-    // Mekani sjaj: mala kopija sloja, zamućena CSS filterom
-    glow.width=Math.round(a.w/4);glow.height=Math.round(a.h/4);glow.getContext('2d').drawImage(color,0,0,glow.width,glow.height);
-    layer(pulse,a,m=>{const t=tint(m);return t?.s==='bad'?{rgb:t.rgb,gain:1.45}:null;});
+    // Razina 0–1 (aktivni trening): od hladnog tona tijela do užarene crvene
+    const heat=l=>{const t=l?.35+.65*l:0;return {rgb:[120,150,205].map((v,k)=>v+(COLORS.bad[k]-v)*t),gain:.8+.4*l,s:'live'};};
+    const tint=m=>{if(only&&!states.has(m))return null;const l=states.get(m)?.level;if(l!=null)return heat(l);const s=states.get(m)?.state??'idle';return {rgb:COLORS[s],gain:GAIN[s],s};};
+    function paint(){
+      layer(color,a,tint);
+      // Mekani sjaj: mala kopija sloja, zamućena CSS filterom
+      glow.width=Math.round(a.w/4);glow.height=Math.round(a.h/4);glow.getContext('2d').drawImage(color,0,0,glow.width,glow.height);
+      // Sloj za pulsiranje zauzima memoriju samo kad ima umornih mišića
+      if(MUSCLES.some(m=>tint(m)?.s==='bad'))layer(pulse,a,m=>{const t=tint(m);return t?.s==='bad'?{rgb:t.rgb,gain:1.45}:null;});else pulse.width=pulse.height=1;
+    }
+    paint();
     let picked=null,view='both';
     function setView(v){view=v;el.dataset.view=v;}
     function pick(m,zoom=true){
@@ -62,7 +72,7 @@
     }
     scene.addEventListener('click',e=>{const m=hit(e),next=m===picked?null:m;pick(next,false);onPick?.(next);});
     setView('both');
-    return {pick,setView,focus};
+    return {pick,setView,focus,center:m=>a.centers.get(m),update(next){states=next;paint();}};
   }
   window.gymfitMap={mount};
 })();
