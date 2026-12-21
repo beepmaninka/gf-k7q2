@@ -761,11 +761,12 @@ function renderActive(){
   const upcoming=dropHandoff(next,session.queue[session.index+1]);
   const setAction=upcoming?`Prijeđi na ${formatNumber(upcoming.weight)} kg`:next.dropStages||next.drop?'Završi drop set':'Završi seriju';
   const partial=Boolean(next.phaseResults?.length);
-  const previous=lastSets?.[group.indexOf(next)];
+  // Ako je zadnji trening imao manje serija (prekid), usporedi s najboljom serijom te vježbe iz njega.
+  const previous=lastSets?.[group.indexOf(next)]??lastSets?.reduce((a,b)=>(b.weight||0)*100+b.reps>(a.weight||0)*100+a.reps?b:a);
   const tip=phase.coachTip??(data.profile.hintMode==='minimal'?null:(data.profile.hintMode==='guided'&&group.indexOf(next)===0?moves[next.id][2].split('. ')[0]:null));
   const note=data.exerciseNotes?.[next.id]??'';
   view.innerHTML=`<div class="session-content strength-session">${supersetBanner(session,next)}${exerciseStage(next,session.title,'exerciseHelp',true)}
-  <p class="session-set-meta">Serija ${group.indexOf(next)+1}/${group.length} · ${escapeHtml(phase.tempo??'')}${next.drop?' · Lakša serija':next.style==='21s'?' · 7 donjih + 7 gornjih + 7 punih':''}</p>
+  <p class="session-set-meta">Serija ${group.indexOf(next)+1}/${group.length}${phase.tempo?' · '+(/^\d+(-\d+){2,3}$/.test(phase.tempo)?'Tempo ':'')+escapeHtml(phase.tempo):''}${next.drop?' · Lakša serija':next.style==='21s'?' · 7 donjih + 7 gornjih + 7 punih':''}</p>
   ${phase.toFailure?`<p class="last-set"><strong>DO OTKAZA</strong> · Stani čim više ne možeš održavati pravilnu tehniku. Cilj je ${phase.reps} pon., a upisuješ stvarni broj.</p>`:phase.targetRir!==undefined?`<p class="last-set">Ciljani RIR · ${phase.targetRir}</p>`:''}
   ${previous?`<p class="last-set">Prošli put · ${setTarget(previous)}<br><strong>Današnji cilj · ${setTarget(phase)}</strong></p>`:''}
   <form id="set">${tip?`<aside class="coach-tip"><strong>Fokus serije</strong><p>${escapeHtml(tip)}</p><label><input type="checkbox" name="tipDone" ${session.draft?.index===session.index&&session.draft.fields?.tipDone?'checked':''}> Uspio sam zadržati tehniku</label></aside>`:''}${sessionSetRows(session,next.group,true)}<details class="session-options" ${note?'open':''}><summary>Moja bilješka uz vježbu</summary><label>Postavka klupe, hvat ili podsjetnik<input name="exerciseNote" maxlength="180" value="${escapeHtml(note)}"></label></details><details class="session-options" ${next.dropStages||phase.toFailure?'open':''}><summary>Pauza i osjećaj serije</summary><div class="inputs"><label>Pauza (s)<input name="rest" type="number" inputmode="numeric" min="0" max="300" value="${next.actualRest??next.rest}" required></label><label>Osjećaj<select name="effort"><option>Umjereno</option><option>Lagano</option><option>Teško</option></select></label></div><label>Ponavljanja u rezervi (opcionalno)<input name="rir" type="number" inputmode="numeric" min="0" max="10" placeholder="Npr. 2"></label></details></form>

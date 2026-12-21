@@ -109,3 +109,48 @@ dialog[open]{animation:proSheet .38s var(--ease-out)}
   .pro-ring-fill{transition:none}
   .pro-press{transform:none}
 }
+
+/* ---------- Aktivni trening ---------- */
+.show-session header .sync-badge{display:none}
+.pro-session-bar{margin:2px 0 10px}
+.pro-session-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;font-variant-numeric:tabular-nums}
+.pro-session-meta b{color:var(--text);font-weight:700}
+.pro-session-track{display:flex;gap:3px;height:6px}
+.pro-session-track i{position:relative;border-radius:3px;background:#ffffff14;overflow:hidden}
+.pro-session-track i.is-current{background:#ffffff26}
+.pro-session-track em{position:absolute;inset:0 auto 0 0;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent-soft))}
+.pro-session-track i.is-current em{box-shadow:0 0 10px var(--accent)}
+
+.pro-beat{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 0;padding:10px 12px;border-radius:12px;border:1px dashed #ffc15e66;background:#ffc15e12;color:var(--text);font-size:13px;text-align:left}
+.pro-beat b{color:var(--mid);white-space:nowrap}
+.pro-beat.is-set{border-style:solid;border-color:#5fd6a466;background:#5fd6a414}
+.pro-beat.is-set b{color:var(--good)}
+
+.pro-rir{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 4px;padding:8px 10px;border-radius:12px;background:#ffffff08}
+.pro-rir small{color:var(--muted);font-size:12px;line-height:1.2}
+.pro-rir div{display:flex;gap:5px}
+.pro-rir button{min-width:38px;min-height:36px;padding:0 6px;border-radius:10px;border:1px solid #ffffff1a;background:transparent;color:var(--text);font-weight:700;font-size:14px}
+.pro-rir button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);box-shadow:0 4px 14px #e5304a55;animation:proPop .3s var(--spring)}
+
+/* odmor: prsten + tekst gore, kontrole u jednom redu ispod */
+.session-rest{grid-template-columns:1fr 1fr 1.5fr;row-gap:10px}
+.session-rest .rest-ring{grid-column:1;grid-row:1;justify-self:start}
+.session-rest .session-rest-next{grid-column:2/4;grid-row:1}
+.session-rest>#lessRest{grid-row:2;grid-column:1}
+.session-rest>#moreRest{grid-row:2;grid-column:2}
+.session-rest>#distanceView{grid-row:2;grid-column:3}
+.session-rest>button{min-height:40px}
+.session-rest.distance-view>button{grid-row:auto;grid-column:auto}
+.session-rest.just-logged .rest-ring{animation:proRingIn .5s var(--spring)}
+.session-rest.is-countdown #timer{animation:proTick 1s ease-in-out infinite}
+.session-set-row.just-completed{animation:proDone .6s var(--ease-out)}
+.session-set-row.just-completed .session-set-number{animation:proPop .45s var(--spring)!important}
+@keyframes proRingIn{from{transform:scale(.6) rotate(-30deg);opacity:0}}
+@keyframes proTick{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}}
+@keyframes proDone{0%{box-shadow:0 0 0 0 #5fd6a488}100%{box-shadow:0 0 0 10px transparent}}
+.training-action .primary{transition:transform .18s var(--spring),box-shadow .3s}
+.training-action .primary:active{box-shadow:0 0 0 6px #e5304a33}
+
+@media (prefers-reduced-motion:reduce){
+  .session-rest.just-logged .rest-ring,.session-rest.is-countdown #timer,.session-set-row.just-completed,.pro-rir button[aria-pressed=true]{animation:none!important}
+}
