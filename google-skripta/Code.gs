@@ -118,7 +118,7 @@ function mergeHealth_(old, fresh) {
     const map = new Map();
     for (const row of [].concat(old[key] || [], normalize_(fresh[key]))) {
       if (!row || !row.date) continue;
-      map.set(key === 'workouts' ? row.date + '|' + (row.type || '') : row.date, row);
+      map.set(row.date, row);
     }
     const cutoff = Date.now() - 400 * 864e5;
     merged[key] = [...map.values()].filter(r => Date.parse(r.date) >= cutoff).sort((a, b) => a.date < b.date ? 1 : -1);
@@ -206,7 +206,7 @@ function withingsCall_(path, payload) {
 function withingsSync() {
   // Prvi put povuci 400 dana povijesti (graf trenda u appu), poslije samo zadnjih 30.
   const props = PropertiesService.getScriptProperties();
-  const days = props.getProperty('WITHINGS_BACKFILLED') ? 30 : 400, now = Math.floor(Date.now() / 1000), start = now - days * 86400;
+  const days = props.getProperty('WITHINGS_BACKFILLED') === '2' ? 30 : 400, now = Math.floor(Date.now() / 1000), start = now - days * 86400;
   const fresh = { weight: [], bodyFat: [], restingHR: [], steps: [], activeEnergy: [], totalEnergy: [], distance: [], workouts: [] };
   const typeKey = { 1: 'weight', 6: 'bodyFat', 11: 'restingHR' };
   let offset = 0, more = 1;
@@ -232,7 +232,7 @@ function withingsSync() {
     more = body.more ? 1 : 0; offset = body.offset || 0;
   }
   // Treninzi koje Withings vidi (sat, aplikacija ili uvoz iz Apple Healtha).
-  const wType = { 1: 'Hodanje', 2: 'Trčanje', 3: 'Planinarenje', 6: 'Bicikl', 7: 'Plivanje', 16: 'Trening', 17: 'Joga', 26: 'Plivanje', 28: 'Fitness', 36: 'Ples', 187: 'Trening snage', 188: 'Pilates', 191: 'Kardio', 192: 'Ostalo', 193: 'Unutarnja vožnja', 272: 'Multisport' };
+  const wType = { 1: 'Hodanje', 2: 'Trčanje', 3: 'Planinarenje', 6: 'Bicikl', 7: 'Plivanje', 12: 'Tenis', 13: 'Stolni tenis', 14: 'Squash', 15: 'Badminton', 16: 'Trening snage', 17: 'Fitness', 18: 'Eliptični trenažer', 19: 'Pilates', 20: 'Košarka', 21: 'Nogomet', 24: 'Odbojka', 28: 'Joga', 29: 'Ples', 30: 'Boks', 33: 'Borilački sport', 34: 'Skijanje', 35: 'Snowboard', 36: 'Aktivnost', 187: 'Veslanje', 188: 'Zumba', 195: 'Penjanje', 272: 'Multisport', 306: 'Hodanje na traci', 307: 'Trčanje na traci', 308: 'Sobni bicikl', 456: 'Padel' };
   try {
     offset = 0; more = 1;
     while (more) {
@@ -249,7 +249,7 @@ function withingsSync() {
     const data = Object.assign(mergeHealth_(read_(PARTS.health)?.data, fresh), { updatedAt: new Date().toISOString(), withingsAt: new Date().toISOString() });
     write_(PARTS.health, data);
   } finally { lock.releaseLock(); }
-  props.setProperty('WITHINGS_BACKFILLED', '1');
+  props.setProperty('WITHINGS_BACKFILLED', '2');
   const n = fresh.weight.length + fresh.steps.length;
   Logger.log('Withings: težina ' + fresh.weight.length + ', masnoća ' + fresh.bodyFat.length + ', dani koraka ' + fresh.steps.length);
   return n;
