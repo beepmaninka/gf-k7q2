@@ -1,39 +1,37 @@
-/* The iron plate and the final badge share a centre and silhouette. */
-.splash-emblem {
-  width:clamp(80px,22vw,108px);
-  aspect-ratio:1;
-  position:relative;
-  display:grid;
-  place-items:stretch;
-  perspective:480px;
+/* Uvodna animacija: polovice bučice se sudare, neon se upali, bučica se okrene u položaj ikone, pa GYMFIT.
+   Samo transform i opacity. Kreće kad su slike učitane (#splash.go). */
+#splash{
+  --w:min(78vw,360px);
+  background:#05070b;overflow:hidden;
+  animation:splash-exit .34s 2.16s ease-in both;
 }
-.splash-emblem img,.splash-plate {grid-area:1/1;width:100%;height:100%}
-.splash-plate {
-  position:relative;
-  border-radius:50%;
-  background:radial-gradient(circle,#131418 0 9%,#b5b7ba 10% 12%,#42444c 13% 20%,transparent 21%),
-    linear-gradient(145deg,#777983,#34353a 45%,#202126 74%,#53555d);
-  box-shadow:inset 0 0 0 3px #8f9096,inset 0 0 0 7px #37383d,3px 4px 0 #1c1c21,0 8px 18px #0007;
-}
-.splash-plate i {
-  position:absolute;left:34%;top:15%;width:32%;height:12%;
-  border-radius:50%;background:#151619;box-shadow:inset 0 2px 3px #08080b,0 1px 1px #999a9f;
-  transform-origin:50% 292%;
-}
-.splash-plate i:nth-child(2){transform:rotate(120deg)}
-.splash-plate i:nth-child(3){transform:rotate(240deg)}
-@media(prefers-reduced-motion:no-preference){
-  #splash{animation-delay:1.55s}
-  .splash-plate{animation:gf-plate-turn 1.15s cubic-bezier(.24,.65,.27,1) both}
-  #splash .splash-emblem img{animation:gf-mark-reveal .47s .66s cubic-bezier(.2,.8,.25,1) both}
-  #splash .splash-lockup b{animation-delay:.99s}
-}
-@keyframes gf-plate-turn{
-  0%{transform:rotate(-255deg) rotateY(-49deg) scale(.8)}
-  68%{transform:rotate(-26deg) rotateY(12deg) scale(1.05);opacity:1}
-  100%{transform:rotate(0) scale(1);border-radius:24%;opacity:0}
-}
-@keyframes gf-mark-reveal{
-  from{opacity:0;transform:rotate(-18deg) scale(.88);clip-path:circle(8% at center)}
-  to{opacity:1;transform:none;clip-path:circle(72% at center)}
-}
+#splash *{animation-play-state:paused}
+#splash:not(.go){animation-play-state:paused}
+#splash.go *{animation-play-state:running}
+.sp-room,.sp-red{position:absolute;inset:0}
+.sp-room{background:linear-gradient(180deg,#070a12b0,#070a1266 45%,#05070be0),url("gymfit-intro.webp") center 48%/cover no-repeat;animation:sp-room 1.5s .5s both}
+.sp-red{background:radial-gradient(ellipse 85% 42% at 50% 45%,#ff2d4266,#ff2d4218 55%,transparent 75%);animation:sp-neon .5s .5s linear both}
+.splash-lockup{position:relative;gap:0;animation:sp-shake .3s .4s linear both}
+.sp-bell{position:relative;width:var(--w);aspect-ratio:17/12;animation:sp-turn .62s .98s cubic-bezier(.3,1.5,.5,1) both,sp-out .34s 2.16s ease-in forwards}
+.splash-lockup .sp-bell img{position:absolute;display:block;border-radius:0;box-shadow:none;max-width:none}
+.splash-lockup .sp-half{top:0;left:0;width:50.1%;height:100%;animation:sp-left .42s cubic-bezier(.6,0,.95,.6) both}
+.splash-lockup .sp-half.r{left:49.9%;animation-name:sp-right}
+.splash-lockup .sp-light{left:-17.647%;top:-25%;width:135.294%;height:150%;animation:sp-neon .5s .5s linear both}
+.sp-ring,.sp-spark{position:absolute;left:50%;top:50%;pointer-events:none}
+.sp-ring{width:calc(var(--w)*.5);aspect-ratio:1;margin:calc(var(--w)*-.25);border-radius:50%;border:2px solid #ffb3bd;animation:sp-ring .6s .41s cubic-bezier(.1,.7,.3,1) both}
+.sp-spark{width:4px;height:calc(var(--w)*.9);margin:calc(var(--w)*-.45) -2px;border-radius:4px;background:linear-gradient(transparent,#fff 35%,#fff 65%,transparent);box-shadow:0 0 26px 6px #ff5468;animation:sp-spark .26s .4s ease-out both}
+.sp-word{display:flex;align-items:center;margin-top:calc(var(--w)*.1)}
+.sp-word i{width:1.9em;height:1em;margin-right:.45em;background:linear-gradient(180deg,#ff5468,#ff2d42 50%,#d91c33);transform:skewX(-20deg);transform-origin:0 50%;font-size:1.5rem;animation:sp-slash .4s 1.2s cubic-bezier(.2,.9,.3,1) both}
+.splash-lockup .sp-word b{display:flex;font-size:2.35rem;letter-spacing:-.01em;animation:none;text-shadow:0 2px 16px #000a}
+.sp-word b span{animation:sp-letter .34s both cubic-bezier(.15,.9,.3,1);animation-delay:calc(1.26s + var(--i)*.045s)}
+@keyframes sp-left{from{transform:translateX(-125%) rotate(-9deg)}to{transform:none}}
+@keyframes sp-right{from{transform:translateX(125%) rotate(9deg) scaleX(-1)}to{transform:scaleX(-1)}}
+@keyframes sp-shake{0%,100%{transform:none}15%{transform:translate(0,7px) scale(1.05)}35%{transform:translate(-4px,-4px) scale(1.02)}55%{transform:translate(3px,2px)}78%{transform:translate(-1px,-1px)}}
+@keyframes sp-spark{0%{opacity:0;transform:scaleY(.2)}20%{opacity:1;transform:none}100%{opacity:0;transform:scale(.3,1.25)}}
+@keyframes sp-ring{0%{opacity:0;transform:scale(.25)}10%{opacity:.8}100%{opacity:0;transform:scale(2.6)}}
+@keyframes sp-neon{0%{opacity:0}14%{opacity:.85}26%{opacity:.12}42%{opacity:.7}54%{opacity:.3}100%{opacity:1}}
+@keyframes sp-room{from{opacity:0}35%,to{opacity:.75}}
+@keyframes sp-turn{from{transform:none}to{transform:rotate(-35deg) scale(.9)}}
+@keyframes sp-out{to{transform:rotate(-35deg) scale(1.5)}}
+@keyframes sp-slash{from{opacity:0;transform:translateX(-60vw) skewX(-20deg) scaleX(4)}30%{opacity:1}to{opacity:1;transform:skewX(-20deg)}}
+@keyframes sp-letter{from{opacity:0;transform:translateX(-26px) skewX(-22deg)}to{opacity:1;transform:none}}
